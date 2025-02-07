@@ -6,7 +6,7 @@ const SelectCategoryDropDown = ({ categories, onSelect, onAddNew }) => {
   const dropdownRef = useRef(null);
 
   const filteredCategories = categories.filter((cat) =>
-    cat.toLowerCase().includes(searchTerm.toLowerCase())
+    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Close dropdown when clicking outside
@@ -38,15 +38,15 @@ const SelectCategoryDropDown = ({ categories, onSelect, onAddNew }) => {
           {filteredCategories.length > 0 ? (
             filteredCategories.map((cat) => (
               <div
-                key={cat}
+                key={cat._id}
                 className="px-3 py-2 cursor-pointer hover:bg-gray-100"
                 onClick={() => {
                   onSelect(cat);
-                  setSearchTerm(cat);
+                  setSearchTerm(cat.name);
                   setIsDropdownOpen(false);
                 }}
               >
-                {cat}
+                {cat.name}
               </div>
             ))
           ) : (

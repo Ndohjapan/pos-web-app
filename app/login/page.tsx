@@ -23,7 +23,7 @@ export default function LoginPage() {
 
     try {
       const data = await apiClient.auth.login({ phone, password })
-      localStorage.setItem('pos-auth-token', data.token)
+      localStorage.setItem('pos-auth-token', data.data.token)
       toast.success('Login successful')
       router.push('/')
       router.refresh()

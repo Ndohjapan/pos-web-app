@@ -1,0 +1,28 @@
+import { categoryRepository } from '@/lib/repository/category.repo';
+import CustomError from '../utils/customError';
+
+export const categoryService = {
+  createCategory: async (name: string) => {
+    try {
+      const nameExists = await categoryRepository.findOneByFilter({ name });
+
+      if (nameExists) {
+        throw new CustomError('Category already exists', 409);
+      }
+
+      const category = await categoryRepository.create(name);
+      return category;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  },
+
+  getAllCategories: async () => {
+    try {
+      const categories = await categoryRepository.findAll();
+      return categories;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  }
+};

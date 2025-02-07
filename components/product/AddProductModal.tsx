@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import AddCategoryModal from "@/components/product/AddCategoryModal";
-import SelectCategoryDropDown from "@/components/product/SelectCAtegoryDropDown"
+import SelectCategoryDropDown from "@/components/product/SelectCategoryDropDown"
+import { apiClient } from '@/lib/api/client'
 
 const AddProductModal = ({ isOpen, onClose }) => {
   const [productName, setProductName] = useState("");
@@ -11,16 +12,22 @@ const AddProductModal = ({ isOpen, onClose }) => {
   const [quantity, setQuantity] = useState("");
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [categories, setCategories] = useState([
-    "Main",
-    "Swallow",
-    "Drinks",
-    "Protein",
-  ]);
-  const [categorySearch, setCategorySearch] = useState("");
+  const [categories, setCategories] = useState([]);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await apiClient.category.get();
+        setCategories(response.data);
+      } catch (error) {
+        toast.error('Failed to fetch categories');
+        console.error('Error fetching categories:', error);
+      }
+    };
 
+    fetchCategories();
+  }, []);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -49,10 +56,10 @@ const AddProductModal = ({ isOpen, onClose }) => {
     onClose();
   };
 
-  const handleAddCategory = (newCategory: string) => {
-    if (newCategory && !categories.includes(newCategory)) {
+  const handleAddCategory = (newCategory: { _id: string; name: string; isActive: boolean; createdAt: string; updatedAt: string; __v: number }) => {
+    if (newCategory && !categories.some(category => category._id === newCategory._id)) {
       setCategories([...categories, newCategory]);
-      toast.success("Category added successfully");
+      toast.success(`${newCategory.name} added successfully`);
     }
   };
 
@@ -66,7 +73,7 @@ const AddProductModal = ({ isOpen, onClose }) => {
           <button onClick={onClose}>✖</button>
         </div>
 
-        <div className="space-y-3">
+        <form className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="font-medium text-xs text-secondary">
@@ -75,6 +82,7 @@ const AddProductModal = ({ isOpen, onClose }) => {
               <input
                 type="text"
                 placeholder="Food Name"
+                required
                 value={productName}
                 onChange={(e) => setProductName(e.target.value)}
                 className="text-xs rounded-lg w-full px-3 py-3 border"
@@ -100,6 +108,7 @@ const AddProductModal = ({ isOpen, onClose }) => {
                 type="number"
                 placeholder="Price (₦)"
                 value={price}
+                required
                 onChange={(e) => setPrice(e.target.value)}
                 className="text-xs rounded-lg w-full px-3 py-3 border"
               />
@@ -113,6 +122,7 @@ const AddProductModal = ({ isOpen, onClose }) => {
                 type="number"
                 placeholder="Quantity"
                 value={quantity}
+                required
                 onChange={(e) => setQuantity(e.target.value)}
                 className="text-xs rounded-lg w-full px-3 py-3 border"
               />
@@ -151,11 +161,12 @@ const AddProductModal = ({ isOpen, onClose }) => {
 
           <button
             className="bg-primary-700 w-full text-white px-4 py-4 rounded-lg font-bold text-sm"
+            type="submit"
             onClick={handleSubmit}
           >
             Save Product
           </button>
-        </div>
+        </form>
       </div>
 
       <AddCategoryModal

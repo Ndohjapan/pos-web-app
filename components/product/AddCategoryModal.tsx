@@ -1,18 +1,30 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
+import { apiClient } from "@/lib/api/client";
 
 const AddCategoryModal = ({ isOpen, onClose, onAddCategory }) => {
   const [categoryName, setCategoryName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleAddCategory = () => {
+  const handleAddCategory = async () => {
+    setIsLoading(true);
     if (!categoryName.trim()) {
       toast.error("Category name cannot be empty.");
+      setIsLoading(false);
       return;
     }
 
-    onAddCategory(categoryName.trim());
-    setCategoryName("");
-    onClose();
+    try {
+      const response = await apiClient.category.create(categoryName);
+      onAddCategory(response.data);
+      setCategoryName("");
+    } catch (error) {
+      toast.error("Failed to add category.");
+      console.error("Error adding category:", error);
+    } finally {
+      setIsLoading(false);
+      onClose();
+    }
   };
 
   if (!isOpen) return null;
@@ -21,32 +33,28 @@ const AddCategoryModal = ({ isOpen, onClose, onAddCategory }) => {
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
       <div className="bg-white rounded-2xl p-6 w-full md:min-w-[400px] max-w-md shadow-lg">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold">New Category</h2>
-          <button onClick={onClose}>✖</button>
-        </div>
-
-        <div className="space-y-3">
-          <div className="space-y-2">
-            <label htmlFor="categoryName" className="font-medium text-xs text-secondary">
-              Category Name
-            </label>
-            <input
-              id="categoryName"
-              type="text"
-              placeholder="Enter category name"
-              value={categoryName}
-              onChange={(e) => setCategoryName(e.target.value)}
-              className="appearance-none text-xs rounded-lg w-full px-3 py-3 border border-[#DCDCDC] placeholder-[#828080] text-[#828080] focus:outline-none focus:ring-primary-500 focus:border-primary-500"
-            />
-          </div>
-
+          <h2 className="text-lg font-semibold">Add New Category</h2>
           <button
-            className="bg-primary-700 w-full text-white px-4 py-3 rounded-lg font-bold text-sm"
-            onClick={handleAddCategory}
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
           >
-            Add Category
+            &times;
           </button>
         </div>
+        <input
+          type="text"
+          placeholder="Category Name"
+          value={categoryName}
+          onChange={(e) => setCategoryName(e.target.value)}
+          className="w-full px-3 py-2 border rounded-lg mb-4"
+        />
+        <button
+          onClick={handleAddCategory}
+          className={`w-full ${isLoading ? 'bg-primary-500': 'bg-primary-700'} text-white py-2 rounded-lg`}
+          disabled={isLoading}
+        >
+          {isLoading ? "Adding..." : "Add Category"}
+        </button>
       </div>
     </div>
   );

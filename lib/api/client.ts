@@ -1,3 +1,4 @@
+import { create } from 'domain'
 import toast from 'react-hot-toast'
 
 const BASE_URL = '/api'
@@ -37,6 +38,39 @@ export const apiClient = {
         return handleApiError(response, "/auth")
       }
 
+      return response.json()
+    }
+  },
+
+  category: {
+    create: async (name: string) => {
+      const response = await fetch(`${BASE_URL}/category`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: `Bearer ${localStorage.getItem('pos-auth-token')}`
+        },
+        body: JSON.stringify({ name }),
+      })
+
+      if (!response.ok) {
+        return handleApiError(response, "/category")
+      }
+      return response.json()
+    },
+
+    get: async () => {
+      const response = await fetch(`${BASE_URL}/category`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: `Bearer ${localStorage.getItem('pos-auth-token')}`
+        },
+      })
+
+      if (!response.ok) {
+        return handleApiError(response, "/category")
+      }
       return response.json()
     }
   }
