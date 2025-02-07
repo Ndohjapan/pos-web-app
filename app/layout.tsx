@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import NavWrapper from "@/components/NavWrapper";
+import { ToastProvider } from '@/app/providers/ToastProviders';
 import "./globals.css";
+import TabsPelleteWrapper from "@/components/TabsPelleteWrapper";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
   subsets: ["latin"],
 });
 
@@ -22,12 +19,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${inter.className} antialiased`}>
+        <NavWrapper/>
+        <TabsPelleteWrapper/>
         {children}
+        <ToastProvider />
       </body>
     </html>
   );
