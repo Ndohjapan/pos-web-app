@@ -1,77 +1,114 @@
-import { create } from 'domain'
-import toast from 'react-hot-toast'
+import toast from "react-hot-toast";
 
-const BASE_URL = '/api'
+const BASE_URL = "/api";
 
 const handleApiError = async (response: Response, api: string) => {
-  if (response.status === 401 && api !== '/auth') {
-    window.location.href = '/login'
-    throw new Error('Unauthorized')
+  if (response.status === 401 && api !== "/auth") {
+    window.location.href = "/login";
+    throw new Error("Unauthorized");
   }
 
-  const data = (await response.json())
+  const data = await response.json();
 
   if (data) {
-    const message = data.message || 'Something went wrong'
-    toast.error(message)
-    throw new Error(message)
+    const message = data.message || "Something went wrong";
+    toast.error(message);
+    throw new Error(message);
   } else {
-    const message = 'Network error'
-    toast.error(message)
-    throw new Error(message)
+    const message = "Network error";
+    toast.error(message);
+    throw new Error(message);
   }
-
-}
+};
 
 export const apiClient = {
   auth: {
     login: async (credentials: { phone: string; password: string }) => {
       const response = await fetch(`${BASE_URL}/auth`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(credentials),
-      })
+      });
 
       if (!response.ok) {
-        return handleApiError(response, "/auth")
+        return handleApiError(response, "/auth");
       }
 
-      return response.json()
-    }
+      return response.json();
+    },
   },
 
   category: {
     create: async (name: string) => {
       const response = await fetch(`${BASE_URL}/category`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          authorization: `Bearer ${localStorage.getItem('pos-auth-token')}`
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
         },
         body: JSON.stringify({ name }),
-      })
+      });
 
       if (!response.ok) {
-        return handleApiError(response, "/category")
+        return handleApiError(response, "/category");
       }
-      return response.json()
+      return response.json();
     },
 
     get: async () => {
       const response = await fetch(`${BASE_URL}/category`, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
-          authorization: `Bearer ${localStorage.getItem('pos-auth-token')}`
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
         },
-      })
+      });
 
       if (!response.ok) {
-        return handleApiError(response, "/category")
+        return handleApiError(response, "/category");
       }
-      return response.json()
-    }
-  }
-}
+      return response.json();
+    },
+  },
+
+  food: {
+    create: async (foodData: {
+      name: string;
+      category: { name: string; _id: string };
+      quantity: number;
+      price: number;
+      image: string;
+    }) => {
+      const response = await fetch(`${BASE_URL}/food`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify(foodData),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/food");
+      }
+      return response.json();
+    },
+
+    get: async () => {
+      const response = await fetch(`${BASE_URL}/food`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/food");
+      }
+      return response.json();
+    },
+  },
+};

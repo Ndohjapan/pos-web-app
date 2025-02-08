@@ -11,7 +11,7 @@ const tabs = [
     selected: true
   },
   {
-    name: 'Orders',
+    name: 'Orders Analytics',
     icon: <FiPackage />,
     selected: false
   },
@@ -25,12 +25,12 @@ const tabs = [
 function TabsPellete() {
   return (<>
 
-    <div className='w-full mt-5 bg-white'>
+    <div className='w-full mt-3 bg-white'>
       {/* Desktop version */}
       <div className='hidden md:flex justify-between items-center m-auto'>
-        <div className='w-2/5 m-auto flex gap-4 justify-around'>
+        <div className='w-[33%] m-auto flex gap-4 justify-around'>
           {tabs.map((tab, index) => (
-            <div key={index} className={`flex items-center gap-2 cursor-pointer px-6 py-4 border border-[#DCDCDC] rounded-full ${tab.selected ? 'bg-primary-700 shadow-md text-white' : 'text-secondary'}`}>
+            <div key={index} className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-sm border border-[#DCDCDC] rounded-full ${tab.selected ? 'bg-primary-700 shadow-lg text-white' : 'text-secondary'}`}>
               {tab.icon}
               <p className=''>{tab.name}</p>
             </div>
@@ -42,7 +42,7 @@ function TabsPellete() {
       <div className='flex md:hidden'>
         <div className='w-full flex gap-2 justify-around'>
           {tabs.map((tab, index) => (
-            <div key={index} className={`flex flex-col items-center gap-1 cursor-pointer px-3 py-2 border border-[#DCDCDC] rounded-lg ${tab.selected ? 'bg-primary-700 shadow-md text-white' : 'text-secondary'}`}>
+            <div key={index} className={`flex flex-col items-center gap-1 cursor-pointer px-3 py-2 border border-[#DCDCDC] rounded-lg ${tab.selected ? 'bg-primary-700 shadow-lg text-white' : 'text-secondary'}`}>
               {tab.icon}
               <p className='text-xs'>{tab.name}</p>
             </div>

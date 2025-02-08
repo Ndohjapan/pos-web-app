@@ -2,17 +2,25 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import AddCategoryModal from "@/components/product/AddCategoryModal";
-import SelectCategoryDropDown from "@/components/product/SelectCategoryDropDown"
-import { apiClient } from '@/lib/api/client'
+import SelectCategoryDropDown from "@/components/product/SelectCategoryDropDown";
+import { apiClient } from "@/lib/api/client";
+import { UploadImage } from "@/lib/utils/uploadImage";
+import Category from "@/types/Category";
 
-const AddProductModal = ({ isOpen, onClose }) => {
+const AddProductModal = ({
+  isOpen,
+  onClose,
+  onProductAdded,
+  onCategoryAdded,
+}) => {
   const [productName, setProductName] = useState("");
-  const [category, setCategory] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [category, setCategory] = useState<Category | null>(null);
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   useEffect(() => {
@@ -21,8 +29,8 @@ const AddProductModal = ({ isOpen, onClose }) => {
         const response = await apiClient.category.get();
         setCategories(response.data);
       } catch (error) {
-        toast.error('Failed to fetch categories');
-        console.error('Error fetching categories:', error);
+        toast.error("Failed to fetch categories");
+        console.error("Error fetching categories:", error);
       }
     };
 
@@ -51,14 +59,55 @@ const AddProductModal = ({ isOpen, onClose }) => {
     setPreview(null);
   };
 
-  const handleSubmit = () => {
-    console.log({ productName, category, price, quantity, image });
-    onClose();
+  const handleSubmit = async () => {
+    if (productName && category && price && quantity && image) {
+      setIsLoading(true);
+      try {
+        const response = (await UploadImage(image)) as { secure_url: string };
+
+        const foodData = {
+          name: productName,
+          category: {
+            name: category.name,
+            _id: category._id,
+          },
+          quantity: parseInt(quantity),
+          price: parseInt(price),
+          image: response.secure_url,
+        };
+
+        const food = await apiClient.food.create(foodData);
+
+        toast.success("Food Item Created");
+        onProductAdded(food.data);
+        setProductName("");
+        setCategory(null);
+        setPrice("");
+        setQuantity("");
+        setImage(null);
+        onClose();
+      } catch (error) {
+        console.error("Error adding food item:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
   };
 
-  const handleAddCategory = (newCategory: { _id: string; name: string; isActive: boolean; createdAt: string; updatedAt: string; __v: number }) => {
-    if (newCategory && !categories.some(category => category._id === newCategory._id)) {
+  const handleAddCategory = (newCategory: {
+    _id: string;
+    name: string;
+    isDeleted: boolean;
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+  }) => {
+    if (
+      newCategory &&
+      !categories.some((category) => category._id === newCategory._id)
+    ) {
       setCategories([...categories, newCategory]);
+      onCategoryAdded(newCategory);
       toast.success(`${newCategory.name} added successfully`);
     }
   };
@@ -69,11 +118,11 @@ const AddProductModal = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
       <div className="bg-white rounded-2xl p-6 w-full md:min-w-[540px] max-w-md shadow-lg">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold">New Product</h2>
+          <h2 className="text-lg font-bold">New Item</h2>
           <button onClick={onClose}>✖</button>
         </div>
 
-        <form className="space-y-3">
+        <div className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="font-medium text-xs text-secondary">
@@ -160,13 +209,14 @@ const AddProductModal = ({ isOpen, onClose }) => {
           </div>
 
           <button
-            className="bg-primary-700 w-full text-white px-4 py-4 rounded-lg font-bold text-sm"
-            type="submit"
+            className={`${isLoading ? "bg-primary-500" : "bg-primary-700"
+              } w-full text-white px-4 py-4 rounded-lg font-bold text-sm`}
+            disabled={isLoading}
             onClick={handleSubmit}
           >
-            Save Product
+            {isLoading ? "Saving..." : "Save Food"}
           </button>
-        </form>
+        </div>
       </div>
 
       <AddCategoryModal

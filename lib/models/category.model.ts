@@ -8,9 +8,9 @@ const categorySchema = new mongoose.Schema({
     trim: true,
     unique: true
   },
-  isActive: {
+  isDeleted: {
     type: Boolean,
-    default: true,
+    default: false,
     select: false
   },
 }, {

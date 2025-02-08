@@ -24,9 +24,10 @@ const adminSchema = new mongoose.Schema({
     enum: ['super-admin', 'admin'],
     default: 'admin'
   },
-  isActive: {
+  isDeleted: {
     type: Boolean,
-    default: true
+    default: false,
+    select: false
   },
   lastLogin: {
     type: Date,
