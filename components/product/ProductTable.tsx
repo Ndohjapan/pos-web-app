@@ -1,69 +1,57 @@
 import Image from "next/image";
 import { HiTrash } from "react-icons/hi2";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { apiClient } from "@/lib/api/client";
 
-const foodData = [
-  {
-    _id: "67a61b34ce2ca2af9ddc4426",
-    name: "Fufu",
-    category: {
-      name: "Swallow",
-      _id: "67a61a3ece2ca2af9ddc441e",
-    },
-    quantity: 1e22,
-    price: 500,
-    inStock: true,
-    image:
-      "https://res.cloudinary.com/lcu-feeding/image/upload/v1738939187/amala-oluyole/foods/bpkbfmng2np4nq18tqc7.png",
-    createdAt: "2025-02-07T14:39:48.208Z",
-    updatedAt: "2025-02-07T14:39:48.208Z",
-    __v: 0,
-  },
-  // More people...
-];
-
-export default function ProductTable({ foods }) {
-
+export default function ProductTable({ foods, onDeleteFood, onUpdateFood }) {
   const [modifiedRows, setModifiedRows] = useState({});
+  const [isUpdating, setIsUpdating] = useState({});
 
-  const [toggleStates, setToggleStates] = useState(
-    foods.reduce((acc, food) => ({
-      ...acc,
-      [food._id]: food.inStock
-    }), {})
-  );
+  const [toggleStates, setToggleStates] = useState({});
+
+  useEffect(() => {
+    const results = {};
+    for (let i = 0; i < foods.length; i++) {
+      results[foods[i]._id] = foods[i].inStock;
+    }
+    setToggleStates(results);
+  }, [foods]);
 
   const handleToggle = (foodId) => {
-    setToggleStates(prev => ({
+    const newValue = !toggleStates[foodId];
+    setToggleStates((prev) => ({
       ...prev,
-      [foodId]: !prev[foodId]
+      [foodId]: newValue,
     }));
 
-    handleChange(foodId, 'inStock', !toggleStates[foodId]);
+    handleChange(foodId, "inStock", newValue);
   };
-
   const handleChange = (foodId, field, value) => {
     // Find the original food item
-    const originalFood = foods.find(food => food._id === foodId);
+    const originalFood = foods.find((food) => food._id === foodId);
 
-    setModifiedRows(prev => {
+    setModifiedRows((prev) => {
       const updatedRow = {
         ...prev[foodId],
-        [field]: value
+        [field]: value,
       };
 
       // Check if all values match the original
       const isUnmodified =
-        (field === 'quantity' && Number(value) === originalFood.quantity) ||
-        (field === 'price' && Number(value) === originalFood.price) ||
-        (field === 'inStock' && value === originalFood.inStock);
+        (field === "quantity" && Number(value) === originalFood.quantity) ||
+        (field === "price" && Number(value) === originalFood.price) ||
+        (field === "inStock" && value === originalFood.inStock);
 
       // If this field matches original and other fields are unmodified, remove the row
-      if (isUnmodified && !Object.keys(updatedRow).some(key =>
-        key !== field &&
-        key !== 'isModified' &&
-        updatedRow[key] !== originalFood[key]
-      )) {
+      if (
+        isUnmodified &&
+        !Object.keys(updatedRow).some(
+          (key) =>
+            key !== field &&
+            key !== "isModified" &&
+            updatedRow[key] !== originalFood[key]
+        )
+      ) {
         const { [foodId]: _, ...rest } = prev;
         return rest;
       }
@@ -73,12 +61,46 @@ export default function ProductTable({ foods }) {
         ...prev,
         [foodId]: {
           ...updatedRow,
-          isModified: true
-        }
+          isModified: true,
+        },
       };
     });
   };
 
+  const handleDeleteProduct = async (foodId) => {
+    const isConfirmed = window.confirm(
+      "Are you sure you want to delete this item?"
+    );
+    if (isConfirmed) {
+      await apiClient.food.delete(foodId);
+      onDeleteFood(foodId);
+    }
+  };
+
+  const handleUpdateProduct = async (foodId) => {
+    setIsUpdating((prev) => ({ ...prev, [foodId]: true }));
+
+    try {
+      const modifiedFood = {
+        ...foods.find((food) => food._id === foodId),
+        ...modifiedRows[foodId],
+        price: Number(modifiedRows[foodId]?.price ?? foods.find((f) => f._id === foodId).price),
+        quantity: Number(modifiedRows[foodId]?.quantity ?? foods.find((f) => f._id === foodId).quantity),
+      };
+
+      await apiClient.food.update(foodId, modifiedFood);
+      onUpdateFood(modifiedFood);
+
+      setModifiedRows((prev) => {
+        const { [foodId]: _, ...rest } = prev;
+        return rest;
+      });
+    } catch (error) {
+      console.error("Failed to update product:", error);
+    } finally {
+      setIsUpdating((prev) => ({ ...prev, [foodId]: false }));
+    }
+  };
 
   return (
     <>
@@ -146,20 +168,16 @@ export default function ProductTable({ foods }) {
                         <input
                           type="number"
                           className="w-20 p-1 border rounded"
-                          defaultValue={food.quantity}
-                          onChange={(e) =>
-                            handleChange(food._id, "quantity", e.target.value)
-                          }
+                          value={modifiedRows[food._id]?.quantity ?? food.quantity}
+                          onChange={(e) => handleChange(food._id, "quantity", e.target.value)}
                         />
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         <input
                           type="number"
                           className="w-20 p-1 border rounded"
-                          defaultValue={food.price}
-                          onChange={(e) =>
-                            handleChange(food._id, "price", e.target.value)
-                          }
+                          value={modifiedRows[food._id]?.price ?? food.price}
+                          onChange={(e) => handleChange(food._id, "price", e.target.value)}
                         />
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
@@ -175,7 +193,12 @@ export default function ProductTable({ foods }) {
                       </td>
                       <td className="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                         <div className="w-full flex items-center space-x-3">
-                          <button className="border border-secondary rounded-md py-1 px-2">
+                          <button
+                            onClick={() => {
+                              handleDeleteProduct(food._id);
+                            }}
+                            className="border border-secondary rounded-md py-1 px-2"
+                          >
                             <HiTrash className="w-5 h-5 text-red-500" />
                           </button>
                           <button
@@ -183,9 +206,13 @@ export default function ProductTable({ foods }) {
                               ? "bg-primary-700 text-white"
                               : "bg-[#EEEEEE] text-gray-400 cursor-not-allowed"
                               }`}
-                            disabled={!modifiedRows[food._id]?.isModified}
+                            disabled={
+                              !modifiedRows[food._id]?.isModified ||
+                              isUpdating[food._id]
+                            }
+                            onClick={() => handleUpdateProduct(food._id)}
                           >
-                            Update
+                            {isUpdating[food._id] ? "Updating..." : "Update"}
                           </button>
                         </div>
                       </td>

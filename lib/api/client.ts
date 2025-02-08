@@ -110,5 +110,40 @@ export const apiClient = {
       }
       return response.json();
     },
+
+    update: async (id: string, foodData: {
+      quantity: number;
+      price: number;
+      inStock: boolean
+    }) => {
+      const response = await fetch(`${BASE_URL}/food/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify(foodData),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/food");
+      }
+      return response.json();
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${BASE_URL}/food/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/food");
+      }
+      return response;
+    },
   },
 };

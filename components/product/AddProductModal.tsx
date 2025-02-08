@@ -60,10 +60,17 @@ const AddProductModal = ({
   };
 
   const handleSubmit = async () => {
-    if (productName && category && price && quantity && image) {
+
+    let image_url = "https://res.cloudinary.com/lcu-feeding/image/upload/v1738939187/amala-oluyole/foods/bpkbfmng2np4nq18tqc7.png"
+
+    if (productName && category && price && quantity) {
       setIsLoading(true);
       try {
-        const response = (await UploadImage(image)) as { secure_url: string };
+
+        if (image) {
+          const response = (await UploadImage(image)) as { secure_url: string };
+          image_url = response.secure_url
+        }
 
         const foodData = {
           name: productName,
@@ -73,7 +80,7 @@ const AddProductModal = ({
           },
           quantity: parseInt(quantity),
           price: parseInt(price),
-          image: response.secure_url,
+          image: image_url,
         };
 
         const food = await apiClient.food.create(foodData);

@@ -8,15 +8,13 @@ import LoadingState from "@/components/LoadingState";
 import Category from "@/types/Category";
 import AddProductModal from "@/components/product/AddProductModal";
 
-
 function Products() {
   const [foods, setFoods] = useState([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [filteredFoods, setFilteredFoods] = useState([]);
-
 
   useEffect(() => {
     const fetchFoods = async () => {
@@ -53,24 +51,38 @@ function Products() {
   }, []);
 
   useEffect(() => {
-    if (selectedCategory === 'all') {
+    if (selectedCategory === "all") {
       setFilteredFoods(foods);
     } else {
-      const filtered = foods.filter(food => food.category._id === selectedCategory);
+      const filtered = foods.filter(
+        (food) => food.category._id === selectedCategory
+      );
       setFilteredFoods(filtered);
     }
   }, [selectedCategory, foods]);
 
-
-  const handleProductAdded = (newProduct) => {
+  const handleProductAdded = (newProduct: object) => {
     setFoods((prevFoods) => [...prevFoods, newProduct]);
     setModalOpen(false);
+  };
+
+  const handleProductDeleted = (deletedFoodId: string) => {
+    setFoods((prevFoods) =>
+      prevFoods.filter((food) => food._id !== deletedFoodId)
+    );
+  };
+
+  const handleProductUpdated = (updatedProduct: any) => {
+    setFoods((prevFoods) =>
+      prevFoods.map((food) =>
+        food._id === updatedProduct._id ? updatedProduct : food
+      )
+    );
   };
 
   const handleCategoryAdded = (newCategory) => {
     setCategories((prevCategories) => [...prevCategories, newCategory]);
   };
-
 
   return (
     <>
@@ -88,28 +100,31 @@ function Products() {
                     <h1 className="text-xl font-bold text-secondary">
                       Categories:{" "}
                     </h1>
-                    <div className="flex items-start mt-3 space-x-3">
+                    <div className="flex items-start mt-3 flex-wrap gap-3">
                       <div
-                        className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md font-bold ${selectedCategory === 'all'
-                          ? 'bg-primary-700 text-white'
-                          : 'bg-[#F5F5F5] text-secondary'
-                          }`}
-                        onClick={() => setSelectedCategory('all')}
+                        className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md font-bold ${
+                          selectedCategory === "all"
+                            ? "bg-primary-700 text-white"
+                            : "bg-[#F5F5F5] text-secondary"
+                        }`}
+                        onClick={() => setSelectedCategory("all")}
                       >
                         <p>All</p>
                       </div>
-                      {categories.length > 0 && categories.map((category) => (
-                        <div
-                          key={category._id}
-                          className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md ${selectedCategory === category._id
-                            ? 'bg-primary-700 text-white'
-                            : 'bg-[#F5F5F5] text-secondary'
+                      {categories.length > 0 &&
+                        categories.map((category) => (
+                          <div
+                            key={category._id}
+                            className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md ${
+                              selectedCategory === category._id
+                                ? "bg-primary-700 text-white"
+                                : "bg-[#F5F5F5] text-secondary"
                             }`}
-                          onClick={() => setSelectedCategory(category._id)}
-                        >
-                          <p>{category.name}</p>
-                        </div>
-                      ))}
+                            onClick={() => setSelectedCategory(category._id)}
+                          >
+                            <p>{category.name}</p>
+                          </div>
+                        ))}
                     </div>
                   </div>
                   <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
@@ -122,7 +137,11 @@ function Products() {
                     </button>
                   </div>
                 </div>
-                <ProductTable foods={filteredFoods} />
+                <ProductTable
+                  foods={filteredFoods}
+                  onDeleteFood={handleProductDeleted}
+                  onUpdateFood={handleProductUpdated}
+                />
 
                 <AddProductModal
                   isOpen={modalOpen}

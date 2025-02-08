@@ -23,3 +23,13 @@ export const foodSchema = z.object({
   price: z.number().positive(en["price-format"]),
   image: z.string().url(en["url-format"]).nonempty(),
 });
+
+export const foodUpdateSchema = z.object({
+  quantity: z.number().int().positive(en["quantity-format"]).optional(),
+  price: z.number().positive(en["price-format"]).optional(),
+  inStock: z.boolean().optional(),
+  id: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i, en["id-required"])
+    .nonempty(),
+});

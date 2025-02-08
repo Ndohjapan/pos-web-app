@@ -3,7 +3,6 @@ import { Inter } from "next/font/google";
 import NavWrapper from "@/components/NavWrapper";
 import { ToastProvider } from '@/app/providers/ToastProviders';
 import "./globals.css";
-import TabsPelleteWrapper from "@/components/TabsPelleteWrapper";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -24,7 +23,6 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} antialiased`}>
         <NavWrapper/>
-        <TabsPelleteWrapper/>
         {children}
         <ToastProvider />
       </body>

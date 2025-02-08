@@ -23,12 +23,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const category = await foodService.createFood(body)
+    const food = await foodService.createFood(body)
+
 
     return NextResponse.json(
       {
         success: true,
-        data: category,
+        data: food,
       },
       { status: 200 }
     )

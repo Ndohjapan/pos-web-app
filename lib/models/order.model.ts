@@ -1,0 +1,55 @@
+import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
+const orderSchema = new mongoose.Schema(
+  {
+    orderId: {
+      type: String,
+      required: true,
+      unique: true,
+      description: 'This is the order id from the desktop application'
+    },
+    groups: [
+      [
+        {
+          foodName: {
+            type: String,
+            required: true,
+          },
+          quantity: {
+            type: Number,
+            required: true,
+          },
+          price: {
+            type: Number,
+            required: true,
+          },
+          foodId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "food",
+            required: true,
+          },
+          amount: {
+            type: Number,
+            required: true,
+          },
+        },
+      ],
+    ],
+    paymentMethod: {
+      type: String,
+      enum: ["Card", "Transfer", "Cash", "Online"],
+      required: true,
+    },
+    total: {
+      type: Number,
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+orderSchema.plugin(mongoosePaginate);
+
+const Order = mongoose.models.order || mongoose.model("order", orderSchema);
+
+export default Order;

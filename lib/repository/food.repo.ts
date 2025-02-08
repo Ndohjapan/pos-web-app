@@ -1,5 +1,6 @@
 import { connectToDB } from "@/lib/db/connection";
 import { Food } from "@/lib/models/index";
+import CustomError from "@/lib/utils/customError";
 
 export const foodRepository = {
   create: async ({
@@ -15,26 +16,34 @@ export const foodRepository = {
     price: number;
     image: string;
   }): Promise<InstanceType<typeof Food> | null> => {
-    await connectToDB();
-    const food = Food.create({ name, category, quantity, price, image });
-    return food;
+    try {
+      await connectToDB();
+      const food = await Food.create({ name, category, quantity, price, image });
+      return food;
+    } catch (error) {
+      throw new CustomError(error.message, 500);
+    }
   },
 
   findAll: async (): Promise<InstanceType<typeof Food>[]> => {
     await connectToDB();
-    const foods = Food.find({ isDeleted: false }).sort({ name: 1 });
+    const foods = await Food.find({ isDeleted: false }).sort({ name: 1 });
     return foods;
   },
 
   findOneByFilter: async (
     filter: object
   ): Promise<InstanceType<typeof Food> | null> => {
-    await connectToDB();
-    const category = await Food.findOne({
-      ...filter,
-      isDeleted: false,
-    });
-    return category;
+    try {
+      await connectToDB();
+      const category = await Food.findOne({
+        ...filter,
+        isDeleted: false,
+      });
+      return category;
+    } catch (error) {
+      throw new CustomError(error.message, 500);
+    }
   },
 
   updateOneByFilter: async (
@@ -52,7 +61,9 @@ export const foodRepository = {
     return food;
   },
 
-  deleteOneById: async (_id: string): Promise<InstanceType<typeof Food> | null> => {
+  deleteOneById: async (
+    _id: string
+  ): Promise<InstanceType<typeof Food> | null> => {
     await connectToDB();
     const food = await Food.findOneAndUpdate(
       { _id, isDeleted: false },
@@ -60,5 +71,5 @@ export const foodRepository = {
       { new: true }
     );
     return food;
-  }
+  },
 };
