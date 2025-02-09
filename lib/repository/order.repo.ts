@@ -10,14 +10,57 @@ export const orderRepository = {
     total,
   }: {
     orderId: string;
-    groups: [[{ foodName: string; quantity: number; price: number; foodId: string; amount: number; }]];
+    groups: [
+      [
+        {
+          foodName: string;
+          quantity: number;
+          price: number;
+          foodId: string;
+          amount: number;
+        }
+      ]
+    ];
     paymentMethod: string;
     total: number;
+    datetime: Date;
   }): Promise<InstanceType<typeof Order> | null> => {
     try {
       await connectToDB();
-      const order = await Order.create({ orderId, groups, paymentMethod, total });
+      const order = await Order.findOneAndUpdate(
+        { orderId },
+        { $set: { groups, paymentMethod, total, datetime } },
+        { upsert: true, new: true }
+      );
       return order;
+    } catch (error) {
+      throw new CustomError(error.message, 500);
+    }
+  },
+
+  bulkInsert: async (
+    orders: Array<{
+      orderId: string;
+      groups: [
+        [
+          {
+            foodName: string;
+            quantity: number;
+            price: number;
+            foodId: string;
+            amount: number;
+          }
+        ]
+      ];
+      paymentMethod: string;
+      total: number;
+      datetime: Date;
+    }>
+  ) => {
+    try {
+      await connectToDB();
+      const ordersCreated = await Order.insertMany(orders);
+      return ordersCreated;
     } catch (error) {
       throw new CustomError(error.message, 500);
     }
@@ -37,11 +80,7 @@ export const orderRepository = {
     }
   },
 
-  FindManyByFilter: async (
-    filter = {},
-    page = 1,
-    limit = 100,
-  ) => {
+  FindManyByFilter: async (filter = {}, page = 1, limit = 100) => {
     const options = {
       page,
       limit,
@@ -49,42 +88,21 @@ export const orderRepository = {
     };
 
     try {
-      const orders = await Order.paginate(
-        filter,
-        options,
-      );
+      const orders = await Order.paginate(filter, options);
       return orders;
     } catch (error) {
       throw new CustomError(error.message, 500);
-
     }
   },
 
+  aggregate: async (pipeline: any[]) => {
+    try {
+      await connectToDB();
+      const result = await Order.aggregate(pipeline);
+      return result;
+    } catch (error) {
+      throw new CustomError(error.message, 500);
+    }
+  }
 
-  updateOneByFilter: async (
-    filter: object,
-    updateData: object = {},
-    increamentData: object = {},
-    appendData: object = {}
-  ): Promise<InstanceType<typeof Food> | null> => {
-    await connectToDB();
-    const food = await Food.findOneAndUpdate(
-      { ...filter, isDeleted: false },
-      { $set: updateData, $inc: increamentData, $push: appendData },
-      { new: true }
-    );
-    return food;
-  },
-
-  deleteOneById: async (
-    _id: string
-  ): Promise<InstanceType<typeof Food> | null> => {
-    await connectToDB();
-    const food = await Food.findOneAndUpdate(
-      { _id, isDeleted: false },
-      { $set: { isDeleted: true } },
-      { new: true }
-    );
-    return food;
-  },
 };

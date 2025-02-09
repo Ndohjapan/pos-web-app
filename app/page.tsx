@@ -1,22 +1,20 @@
 "use client";
 
-import { useState } from 'react';
-import Food from "@/components/food/Food";
+import { useState } from "react";
 import Order from "@/components/order/Order";
 import Products from "@/components/product/Products";
 import TabsPellete from "@/components/TabsPellete";
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState('Products');
+  const [activeTab, setActiveTab] = useState("Products");
 
   const renderContent = () => {
     switch (activeTab) {
-      case 'Products':
+      case "Products":
         return <Products />;
-      case 'Orders Analytics':
+      case "Orders Analytics":
         return <Order />;
-      case 'Food Analytics':
-        return <Food />;
+      case "Food Analytics":
       default:
         return <Products />;
     }
@@ -24,11 +22,10 @@ export default function Home() {
 
   return (
     <>
-      <TabsPellete 
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
-      {renderContent()}
+      <div>
+        <TabsPellete activeTab={activeTab} onTabChange={setActiveTab} />
+        {renderContent()}
+      </div>
     </>
   );
 }

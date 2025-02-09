@@ -33,3 +33,31 @@ export const foodUpdateSchema = z.object({
     .regex(/^[a-f\d]{24}$/i, en["id-required"])
     .nonempty(),
 });
+
+export const orderSchema = z.object({
+  date: z.coerce.date().optional(),
+  search: z.string().optional(),
+  summary: z.string().optional(),
+  page: z.number().positive().optional(),
+  limit: z.number().positive().optional(),
+});
+
+export const orderDetailsSchema = z.array(
+  z.object({
+    orderId: z.string().nonempty(),
+    groups: z.array(
+      z.array(
+        z.object({
+          foodName: z.string().nonempty(),
+          quantity: z.number().int().positive(),
+          price: z.number().positive(),
+          foodId: z.string().nonempty(),
+          amount: z.number().positive(),
+        })
+      )
+    ),
+    paymentMethod: z.string().nonempty(),
+    total: z.number().positive(),
+    datetime: z.coerce.date(),
+  })
+);

@@ -146,4 +146,51 @@ export const apiClient = {
       return response;
     },
   },
+
+  order: {
+    summary: async (date) => {
+      const response = await fetch(`${BASE_URL}/order?summary=${date}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/order");
+      }
+      return response.json();
+    },
+
+    byDate: async (date, page, limit) => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&page=${page}&limit=${limit}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/order");
+      }
+      return response.json();
+    },
+
+    search: async (query, page, limit) => {
+      const response = await fetch(`${BASE_URL}/order?search=${query}&page=${page}&limit=${limit}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/order");
+      }
+      return response.json();
+    },
+  }
 };

@@ -1,6 +1,5 @@
 import React from 'react'
 import { BsCart3 } from "react-icons/bs";
-import { TbFileAnalytics } from "react-icons/tb";
 import { FiPackage } from "react-icons/fi";
 
 interface TabsPelleteProps {
@@ -17,10 +16,6 @@ const tabs = [
     name: 'Orders Analytics',
     icon: <FiPackage />,
   },
-  {
-    name: 'Food Analytics',
-    icon: <TbFileAnalytics />,
-  }
 ]
 
 function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {

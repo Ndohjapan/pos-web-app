@@ -41,7 +41,7 @@ export async function POST(request: Request) {
         success: false,
         message: error.message
       },
-      { status: error.code || 401 }
+      { status: error.code || 500 }
     )
   }
 }
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
         success: false,
         message: error.message
       },
-      { status: error.code || 401 }
+      { status: error.code || 500 }
     )
   }
 }

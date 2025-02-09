@@ -46,6 +46,21 @@ export const foodRepository = {
     }
   },
 
+  findManyByFilter: async (
+    filter: object
+  ): Promise<InstanceType<typeof Food> | null> => {
+    try {
+      await connectToDB();
+      const foods = await Food.find({
+        ...filter,
+        isDeleted: false,
+      });
+      return foods;
+    } catch (error) {
+      throw new CustomError(error.message, 500);
+    }
+  },
+
   updateOneByFilter: async (
     filter: object,
     updateData: object = {},

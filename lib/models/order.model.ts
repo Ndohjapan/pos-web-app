@@ -44,6 +44,10 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    datetime: {
+      type: Date,
+      default: Date.now,
+    }
   },
   { timestamps: true }
 );
