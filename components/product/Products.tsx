@@ -21,6 +21,7 @@ function Products() {
       try {
         setIsLoading(true);
         const response = await apiClient.food.get();
+        console.log(response.data);
         setFoods(response.data);
       } catch (error) {
         console.error("Error fetching foods:", error);
@@ -91,7 +92,7 @@ function Products() {
         </>
       ) : (
         <>
-          {foods.length > 1 ? (
+          {foods.length > 0 ? (
             <>
               <div className="w-full 2xl:max-w-[2000px] 2xl:m-auto py-1 px-8 md:px-24 mt-7">
                 <div className="sm:flex sm:items-center">
