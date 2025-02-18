@@ -2,6 +2,26 @@ import { orderRepository } from "@/lib/repository/order.repo";
 import { foodRepository } from "@/lib/repository/food.repo";
 import CustomError from "../utils/customError";
 
+const formatOrders = (orders) => {
+  return orders.map(order => ({
+    orderId: order.id.toString(),
+    groups: order.groups.map(group => 
+      group.items.map(item => ({
+        foodName: item.foodName,
+        quantity: item.quantity,
+        price: item.price,
+        foodId: item.foodCloudId,
+        amount: item.amount
+      }))
+    ),
+    paymentMethod: order.paymentMethod.charAt(0).toUpperCase() + order.paymentMethod.slice(1),
+    total: order.total,
+    datetime: order.createdAt
+  }));
+};
+
+
+
 export const orderService = {
   createOrder: async (orderData: {
     orderId: string;
@@ -43,69 +63,56 @@ export const orderService = {
     }
   },
 
-  createBatchOrders: async (
-    orders: Array<{
-      orderId: string;
-      groups: [
-        [
-          {
-            foodName: string;
-            quantity: number;
-            price: number;
-            foodId: string;
-            amount: number;
-          }
-        ]
-      ];
-      paymentMethod: string;
-      total: number;
-      datetime: Date;
-    }>
-  ) => {
+  createBatchOrders: async (orders) => {
     try {
       // Get all orderIds from the incoming batch
-      const orderIds = orders.map((order) => order.orderId);
+      const orderIds = orders.map(order => order.id.toString());
 
-      // Find existing orders in a single query
+      console.log(orderIds);
+
+      // Find existing orders
       const existingOrders = await orderRepository.FindManyByFilter({
         orderId: { $in: orderIds },
       }, 1, 10000000);
 
       const existingOrderIds = new Set(
-        existingOrders.docs.map((order) => order.orderId)
+        existingOrders.docs.map(order => order.orderId)
       );
 
-      // Filter out orders that already exist
+      // Filter out duplicates
       const newOrders = orders.filter(
-        (order) => !existingOrderIds.has(order.orderId)
+        order => !existingOrderIds.has(order.id.toString())
       );
 
       if (newOrders.length === 0) {
-        return { totalInsert: 0 }; // Return existing orders if all are duplicates
+        return { totalInsert: 0 };
       }
 
-      // Pre-validate all food IDs for new orders only
+      // Get all unique foodCloudIds f  or validation
       const uniqueFoodIds = new Set(
-        newOrders.flatMap((order) =>
-          order.groups.flatMap((group) => group.flatMap((item) => item.foodId))
+        newOrders.flatMap(order =>
+          order.groups.flatMap(group =>
+            group.items.map(item => item.foodCloudId)
+          )
         )
       );
 
+      // Validate foods exist
       const existingFoods = await foodRepository.findManyByFilter({
         _id: { $in: Array.from(uniqueFoodIds) },
       });
 
       const existingFoodIds = new Set(
-        existingFoods.map((food) => food._id.toString())
+        existingFoods.map(food => food._id.toString())
       );
 
-      // Validate foods exist for new orders
+      // Validate all foods exist
       for (const order of newOrders) {
         for (const group of order.groups) {
-          for (const item of group) {
-            if (!existingFoodIds.has(item.foodId)) {
+          for (const item of group.items) {
+            if (!existingFoodIds.has(item.foodCloudId)) {
               throw new CustomError(
-                `Order ${order.orderId}: Food with ID ${item.foodId} does not exist`,
+                `Order ${order.id}: Food with ID ${item.foodCloudId} does not exist`,
                 404
               );
             }
@@ -113,10 +120,14 @@ export const orderService = {
         }
       }
 
-      // Bulk insert only new orders
-      const createdOrders = await orderRepository.bulkInsert(newOrders);
+      // Format orders to match database schema
+      const formattedOrders = formatOrders(newOrders);
 
-      // Return combination of newly created and existing orders
+      console.log(formattedOrders[0].groups[0]);
+
+      // Bulk insert formatted orders
+      const createdOrders = await orderRepository.bulkInsert(formattedOrders);
+
       return { totalInsert: createdOrders.length };
     } catch (error) {
       console.log(error);

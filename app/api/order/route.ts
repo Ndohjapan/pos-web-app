@@ -130,18 +130,18 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const result = await orderDetailsSchema.safeParseAsync(body.orders);
+    // const result = await orderDetailsSchema.safeParseAsync(body.orders);
 
-    if (!result.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Validation failed',
-          errors: result.error.errors
-        },
-        { status: 400 }
-      );
-    }
+    // if (!result.success) {
+    //   return NextResponse.json(
+    //     {
+    //       success: false,
+    //       message: 'Validation failed',
+    //       errors: result.error.errors
+    //     },
+    //     { status: 400 }
+    //   );
+    // }
 
     const orders = await orderService.createBatchOrders(body.orders);
 

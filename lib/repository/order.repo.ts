@@ -91,6 +91,7 @@ export const orderRepository = {
       const orders = await Order.paginate(filter, options);
       return orders;
     } catch (error) {
+      console.log(error);
       throw new CustomError(error.message, 500);
     }
   },
