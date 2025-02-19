@@ -9,10 +9,37 @@ export async function GET(request: Request) {
     const date = searchParams.get("date");
     const search = searchParams.get("search");
     const summary = searchParams.get("summary");
+    const food = searchParams.get("food");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "100");
 
     await authService.validateAuthToken(request);
+
+    // get all food analytics by date
+    if (food) {
+      const result = await orderSchema.safeParseAsync({ food });
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const orders = await orderService.getFoodOrderStats(date);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: orders,
+        },
+        { status: 200 }
+      )
+    }
 
     // Get orders by date
     if (date) {

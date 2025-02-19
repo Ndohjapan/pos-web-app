@@ -5,7 +5,7 @@ import CustomError from "../utils/customError";
 const formatOrders = (orders) => {
   return orders.map(order => ({
     orderId: order.id.toString(),
-    groups: order.groups.map(group => 
+    groups: order.groups.map(group =>
       group.items.map(item => ({
         foodName: item.foodName,
         quantity: item.quantity,
@@ -232,4 +232,60 @@ export const orderService = {
       throw new CustomError(error.message, error.code || 500);
     }
   },
+
+  getFoodOrderStats: async (date: string) => {
+    try {
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+
+
+      const pipeline = [
+        {
+          $match: {
+            datetime: {
+              $gte: startOfDay,
+              $lte: endOfDay,
+            },
+          },
+        },
+        {
+          $unwind: "$groups"
+        },
+        {
+          $unwind: "$groups"
+        },
+        {
+          $group: {
+            _id: {
+              foodId: "$groups.foodId",
+              foodName: "$groups.foodName"
+            },
+            totalQuantity: { $sum: "$groups.quantity" },
+            totalAmount: { $sum: "$groups.amount" }
+          }
+        },
+        {
+          $project: {
+            // _id: 0,
+            _id: "$_id.foodId",
+            name: "$_id.foodName",
+            totalQuantity: 1,
+            totalAmount: 1
+          }
+        },
+        {
+          $sort: { totalAmount: -1 }
+        }
+      ];
+
+      const stats = await orderRepository.aggregate(pipeline);
+      return stats;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  }
+
 };

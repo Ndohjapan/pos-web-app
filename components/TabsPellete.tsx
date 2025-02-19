@@ -1,3 +1,4 @@
+import { IoFastFood } from "react-icons/io5"; 
 import React from 'react'
 import { BsCart3 } from "react-icons/bs";
 import { FiPackage } from "react-icons/fi";
@@ -15,6 +16,10 @@ const tabs = [
   {
     name: 'Orders Analytics',
     icon: <FiPackage />,
+  },
+  {
+    name: 'Food Analytics',
+    icon: <IoFastFood />,
   },
 ]
 

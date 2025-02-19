@@ -36,6 +36,7 @@ export const foodUpdateSchema = z.object({
 
 export const orderSchema = z.object({
   date: z.coerce.date().optional(),
+  food: z.coerce.boolean().optional(),
   search: z.string().optional(),
   summary: z.string().optional(),
   page: z.number().positive().optional(),

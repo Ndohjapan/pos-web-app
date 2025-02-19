@@ -192,5 +192,20 @@ export const apiClient = {
       }
       return response.json();
     },
+
+    foodStats: async (date: string) => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/order");
+      }
+      return response.json();
+    }
   }
 };

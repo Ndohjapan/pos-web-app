@@ -4,6 +4,7 @@ import { useState } from "react";
 import Order from "@/components/order/Order";
 import Products from "@/components/product/Products";
 import TabsPellete from "@/components/TabsPellete";
+import Food from "@/components/food/Food";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Products");
@@ -15,6 +16,7 @@ export default function Home() {
       case "Orders Analytics":
         return <Order />;
       case "Food Analytics":
+        return <Food/>
       default:
         return <Products />;
     }
