@@ -1,23 +1,9 @@
 "use client";
 
-import { IoIosCash } from "react-icons/io";
 import React, { useEffect, useState } from "react";
-import { FiPackage } from "react-icons/fi";
 import FoodTable from "@/components/food/FoodTable";
 import { apiClient } from "@/lib/api/client";
 
-const ITEM_PER_PAGE = 1000;
-
-const cards = [
-  {
-    title: "Total Orders",
-    icon: <FiPackage className="text-primary-700 " />,
-  },
-  {
-    title: "Total Sales",
-    icon: <IoIosCash className="text-primary-700" />,
-  },
-];
 
 const OrderTableSkeleton = () => (
   <div className="w-full mt-5">
@@ -31,9 +17,15 @@ const OrderTableSkeleton = () => (
   </div>
 );
 
+interface Food {
+  "totalQuantity": number,
+  "totalAmount": number,
+  "_id": string,
+  "name": string
+}
+
 function Food() {
-  const [foodStats, setFoodStats] = useState([]);
-  const [order, setOrder] = useState(null);
+  const [foodStats, setFoodStats] = useState<Food[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date().toISOString().split("T")[0]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,37 +48,9 @@ function Food() {
     fetchFoodStats();
   }, [currentDate]);
 
-  const fetchMoreOrders = async (page: number) => {
-    try {
-      const response = await apiClient.order.byDate(
-        currentDate,
-        page,
-        ITEM_PER_PAGE
-      );
-      setFoodStats(response.data);
-    } catch (error) {
-      console.error("Error fetching more orders:", error);
-    }
-  };
-
-  const searchForOrders = async (query: string) => {
-    try {
-
-      if (query.trim() === "") {
-        fetchMoreOrders(1);
-        return;
-      }
-      const response = await apiClient.order.search(query.trim(), 1, 100);
-      setFoodStats(response.data);
-    } catch (error) {
-      console.error("Error searching for orders:", error);
-    }
-  };
-
   
   const filteredFoodStat = foodStats.filter(
     (food) =>
-      // Search filter
       food.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
