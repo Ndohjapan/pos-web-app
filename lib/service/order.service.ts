@@ -68,8 +68,6 @@ export const orderService = {
       // Get all orderIds from the incoming batch
       const orderIds = orders.map(order => order.id.toString());
 
-      console.log(orderIds);
-
       // Find existing orders
       const existingOrders = await orderRepository.FindManyByFilter({
         orderId: { $in: orderIds },
@@ -122,8 +120,6 @@ export const orderService = {
 
       // Format orders to match database schema
       const formattedOrders = formatOrders(newOrders);
-
-      console.log(formattedOrders[0].groups[0]);
 
       // Bulk insert formatted orders
       const createdOrders = await orderRepository.bulkInsert(formattedOrders);
