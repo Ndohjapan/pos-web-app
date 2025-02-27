@@ -106,21 +106,26 @@ const OrderDetails = ({ order }) => {
         <h3 className="text-secondary text-xs font-semibold mb-2">
           Payment method:
         </h3>
-        <div className=" border rounded-lg p-3 flex flex-col items-center space-y-1 bg-[#FBFFFF] border-[#012FA9]">
-          {order.paymentMethod.toLowerCase() === "transfer" && (
-            <IoIosSend className="text-secondary transform rotate-45 text-lg" />
-          )}
-          {order.paymentMethod.toLowerCase() === "online" && (
-            <TbWorld className="text-secondary" />
-          )}
-          {order.paymentMethod.toLowerCase() === "card" && (
-            <FaCreditCard className="text-secondary" />
-          )}
-          {order.paymentMethod.toLowerCase() === "cash" && (
-            <HiOutlineCash className="text-secondary" />
-          )}
-          <span className="text-secondary text-xs">{order.paymentMethod}</span>
-        </div>
+        {order.payments.map((payment, index) => (
+          <div key={index} className="mb-2 border rounded-lg p-3 flex items-center justify-between bg-[#FBFFFF] border-[#012FA9]">
+            <div className="flex items-center space-x-2">
+              {payment.paymentMethod.toLowerCase() === 'transfer' && (
+                <IoIosSend className="text-secondary transform rotate-45 text-lg" />
+              )}
+              {payment.paymentMethod.toLowerCase() === 'online' && (
+                <TbWorld className="text-secondary" />
+              )}
+              {payment.paymentMethod.toLowerCase() === 'card' && (
+                <FaCreditCard className="text-secondary" />
+              )}
+              {payment.paymentMethod.toLowerCase() === 'cash' && (
+                <HiOutlineCash className="text-secondary" />
+              )}
+              <span className="text-secondary text-xs">{payment.paymentMethod}</span>
+            </div>
+            <span className="text-secondary font-medium">₦{payment.amount.toLocaleString()}</span>
+          </div>
+        ))}
 
         <div className="mt-4 text-sm">
           <div className="flex justify-between mt-2 border-t pt-2">

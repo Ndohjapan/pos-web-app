@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server'
 import { foodService } from '@/lib/service/food.service'
-import { categoryService } from '@/lib/service/category.service'
 
-export async function GET(request: Request) {
+export async function POST(request: Request) {
   try {
 
-    const foods = await foodService.getAllFood();
-    const categories = await categoryService.getAllCategories();
+    const body = await request.json();
+
+    await foodService.bulkCreateFood(body.foods);
+
     return NextResponse.json(
       {
         success: true,
-        data: {foods, categories},
       },
       { status: 200 }
     );

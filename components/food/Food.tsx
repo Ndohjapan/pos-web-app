@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import FoodTable from "@/components/food/FoodTable";
 import { apiClient } from "@/lib/api/client";
+import DownloadReportModal from "../DownloadReportModal";
 
 
 const OrderTableSkeleton = () => (
@@ -29,6 +30,9 @@ function Food() {
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date().toISOString().split("T")[0]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
 
   useEffect(() => {
     const fetchFoodStats = async () => {
@@ -48,16 +52,27 @@ function Food() {
     fetchFoodStats();
   }, [currentDate]);
 
-  
+
   const filteredFoodStat = foodStats.filter(
     (food) =>
       food.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
+  const handleDownloadReport = async (startDate: string, endDate: string) => {
+    try {
+      setIsDownloading(true);
+      await apiClient.order.downloadCsv(startDate, endDate, true);
+    } catch (error) {
+      console.error("Error downloading report:", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="w-full 2xl:max-w-[1500px] py-1 px-8 md:pl-24 mt-7">
       <div className="">
-        <div className="sm:flex sm:items-center">
+        <div className="sm:flex sm:items-center justify-between">
           <div className="flex">
             <h1 className="text-xl font-bold text-secondary">Orders: </h1>
             <input
@@ -68,6 +83,19 @@ function Food() {
               onChange={(e) => setCurrentDate(e.target.value)}
               className="ml-3 px-7 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
             />
+          </div>
+          <div className="flex items-center justify-between space-x-3">
+            <button
+              onClick={() => setModalOpen(true)}
+              disabled={isDownloading}
+              className={`min-w-[150px] flex justify-center p-2 border text-sm font-medium rounded-lg text-white
+      ${isDownloading
+                  ? "bg-primary-400 cursor-not-allowed"
+                  : "bg-primary-700 hover:bg-primary-900 cursor-pointer"
+                }`}
+            >
+              {isDownloading ? "Downloading..." : "Download Food Report"}
+            </button>
           </div>
         </div>
 
@@ -96,6 +124,15 @@ function Food() {
           </>
         )}
       </div>
+
+      <DownloadReportModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+        }}
+        onDownload={handleDownloadReport}
+      />
+
     </div>
   );
 }

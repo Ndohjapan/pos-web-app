@@ -87,5 +87,50 @@ export const foodService = {
     }
   },
 
+  bulkCreateFood: async (foodDataArray: Array<{
+    id: number | string;
+    name: string;
+    price: number;
+    quantity: number;
+    inStock: number;
+    image: string;
+    isDeleted: number;
+    categoryId: number;
+    createdAt: string;
+    updatedAt: string;
+    category: string;
+  }>) => {
+    try {
+      for (const foodData of foodDataArray) {
+        // Upsert category
+        let category = await categoryRepository.findOneByFilter({ name: foodData.category });
+        if (!category) {
+          category = await categoryRepository.create({ name: foodData.category, desktopId: `${foodData.categoryId}` });
+        }
+
+        // Format food data
+        const formattedFoodData = {
+          desktopId: `${foodData.id}`,
+          name: foodData.name,
+          price: foodData.price,
+          quantity: foodData.quantity,
+          inStock: foodData.inStock ? true : false,
+          image: foodData.image,
+          isDeleted: foodData.isDeleted,
+          category: {
+            name: category.name,
+            _id: category._id
+          },
+          createdAt: foodData.createdAt,
+          updatedAt: foodData.updatedAt
+        };
+
+        // Upsert food
+        await foodRepository.create(formattedFoodData);
+      }
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  }
 
 };

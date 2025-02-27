@@ -8,6 +8,11 @@ const categorySchema = new mongoose.Schema({
     trim: true,
     unique: true
   },
+  desktopId: {
+    type: String,
+    required: true,
+    unique: true
+  },
   isDeleted: {
     type: Boolean,
     default: false,

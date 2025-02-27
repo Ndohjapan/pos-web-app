@@ -6,8 +6,10 @@ export const orderRepository = {
   create: async ({
     orderId,
     groups,
-    paymentMethod,
     total,
+    datetime,
+    isDeleted,
+    payments
   }: {
     orderId: string;
     groups: [
@@ -21,15 +23,21 @@ export const orderRepository = {
         }
       ]
     ];
-    paymentMethod: string;
     total: number;
     datetime: Date;
+    isDeleted: boolean;
+    payments: [
+      {
+        amount: number;
+        paymentMethod: string;
+      }
+    ]
   }): Promise<InstanceType<typeof Order> | null> => {
     try {
       await connectToDB();
       const order = await Order.findOneAndUpdate(
         { orderId },
-        { $set: { groups, paymentMethod, total, datetime } },
+        { $set: { groups, total, datetime, isDeleted, payments } },
         { upsert: true, new: true }
       );
       return order;
@@ -73,6 +81,7 @@ export const orderRepository = {
       await connectToDB();
       const order = await Order.findOne({
         ...filter,
+        isDeleted: false,
       });
       return order;
     } catch (error) {
@@ -84,7 +93,25 @@ export const orderRepository = {
     const options = {
       page,
       limit,
-      sort: { updatedAt: -1 },
+      sort: { datetime: -1 },
+    };
+
+    filter = { ...filter, isDeleted: false };
+
+    try {
+      const orders = await Order.paginate(filter, options);
+      return orders;
+    } catch (error) {
+      console.log(error);
+      throw new CustomError(error.message, 500);
+    }
+  },
+
+  FindManyByFilterWithDeleted: async (filter = {}, page = 1, limit = 100) => {
+    const options = {
+      page,
+      limit,
+      sort: { datetime: -1 },
     };
 
     try {
@@ -99,6 +126,7 @@ export const orderRepository = {
   aggregate: async (pipeline: any[]) => {
     try {
       await connectToDB();
+      pipeline.unshift({ $match: { isDeleted: false } });
       const result = await Order.aggregate(pipeline);
       return result;
     } catch (error) {

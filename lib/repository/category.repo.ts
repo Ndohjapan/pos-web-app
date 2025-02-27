@@ -3,10 +3,10 @@ import { Category } from "@/lib/models/index";
 
 export const categoryRepository = {
   create: async (
-    name: string
+    categoryData: { name: string; desktopId: string }
   ): Promise<InstanceType<typeof Category> | null> => {
     await connectToDB();
-    const category = Category.create({ name });
+    const category = Category.create(categoryData);
     return category;
   },
 

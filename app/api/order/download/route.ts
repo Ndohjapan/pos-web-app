@@ -1,0 +1,46 @@
+import { NextResponse } from 'next/server';
+import { orderService } from '@/lib/service/order.service';
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const startDate = searchParams.get("startDate");
+    const endDate = searchParams.get("endDate");
+    const foodStats = searchParams.get("foodStats");
+
+    if (!startDate || !endDate) {
+      return NextResponse.json(
+        { success: false, message: 'Start date and end date are required' },
+        { status: 400 }
+      );
+    }
+
+    if (foodStats === 'false') {
+      const csvContent = await orderService.generateOrdersCsv(startDate, endDate);
+
+      return new NextResponse(csvContent, {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': `attachment; filename="orders-${startDate}-to-${endDate}.csv"`
+        }
+      });
+    }
+
+    if (foodStats === 'true') {
+      const csvContent = await orderService.generateFoodStatsCsv(startDate, endDate);
+
+      return new NextResponse(csvContent, {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': `attachment; filename="foods-${startDate}-to-${endDate}.csv"`
+        }
+      });
+    }
+
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, message: error.message },
+      { status: error.code || 500 }
+    );
+  }
+}

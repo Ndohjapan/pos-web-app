@@ -23,9 +23,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name } = body
+    const { name, desktopId } = body
 
-    const category = await categoryService.createCategory(name)
+    const category = await categoryService.createCategory(name, desktopId)
 
 
     return NextResponse.json(

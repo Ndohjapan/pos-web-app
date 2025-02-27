@@ -1,5 +1,10 @@
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import mongoosePaginate from "mongoose-paginate-v2";
+
+const PaymentSchema: Schema = new mongoose.Schema({
+  amount: { type: Number, required: true },
+  paymentMethod: { type: String, required: true },
+});
 const orderSchema = new mongoose.Schema(
   {
     orderId: {
@@ -35,14 +40,16 @@ const orderSchema = new mongoose.Schema(
         },
       ],
     ],
-    paymentMethod: {
-      type: String,
-      enum: ["Card", "Transfer", "Cash", "Online"],
-      required: true,
-    },
+    payments: [
+      PaymentSchema,
+    ],
     total: {
       type: Number,
       required: true,
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false,
     },
     datetime: {
       type: Date,

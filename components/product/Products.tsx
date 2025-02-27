@@ -6,13 +6,11 @@ import { apiClient } from "@/lib/api/client";
 import ProductTable from "@/components/product/ProductTable";
 import LoadingState from "@/components/LoadingState";
 import Category from "@/types/Category";
-import AddProductModal from "@/components/product/AddProductModal";
 
 function Products() {
   const [foods, setFoods] = useState([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [filteredFoods, setFilteredFoods] = useState([]);
 
@@ -61,29 +59,6 @@ function Products() {
     }
   }, [selectedCategory, foods]);
 
-  const handleProductAdded = (newProduct: object) => {
-    setFoods((prevFoods) => [...prevFoods, newProduct]);
-    setModalOpen(false);
-  };
-
-  const handleProductDeleted = (deletedFoodId: string) => {
-    setFoods((prevFoods) =>
-      prevFoods.filter((food) => food._id !== deletedFoodId)
-    );
-  };
-
-  const handleProductUpdated = (updatedProduct: any) => {
-    setFoods((prevFoods) =>
-      prevFoods.map((food) =>
-        food._id === updatedProduct._id ? updatedProduct : food
-      )
-    );
-  };
-
-  const handleCategoryAdded = (newCategory) => {
-    setCategories((prevCategories) => [...prevCategories, newCategory]);
-  };
-
   return (
     <>
       {isLoading ? (
@@ -102,11 +77,10 @@ function Products() {
                     </h1>
                     <div className="flex items-start mt-3 flex-wrap gap-3">
                       <div
-                        className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md font-bold ${
-                          selectedCategory === "all"
-                            ? "bg-primary-700 text-white"
-                            : "bg-[#F5F5F5] text-secondary"
-                        }`}
+                        className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md font-bold ${selectedCategory === "all"
+                          ? "bg-primary-700 text-white"
+                          : "bg-[#F5F5F5] text-secondary"
+                          }`}
                         onClick={() => setSelectedCategory("all")}
                       >
                         <p>All</p>
@@ -115,11 +89,10 @@ function Products() {
                         categories.map((category) => (
                           <div
                             key={category._id}
-                            className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md ${
-                              selectedCategory === category._id
-                                ? "bg-primary-700 text-white"
-                                : "bg-[#F5F5F5] text-secondary"
-                            }`}
+                            className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-xs border border-[#DCDCDC] rounded-md ${selectedCategory === category._id
+                              ? "bg-primary-700 text-white"
+                              : "bg-[#F5F5F5] text-secondary"
+                              }`}
                             onClick={() => setSelectedCategory(category._id)}
                           >
                             <p>{category.name}</p>
@@ -127,27 +100,9 @@ function Products() {
                         ))}
                     </div>
                   </div>
-                  <div className="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-                    <button
-                      onClick={() => setModalOpen(true)}
-                      type="button"
-                      className="w-full inline-flex items-center justify-center rounded-lg border border-transparent bg-primary-700 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 sm:w-auto"
-                    >
-                      Add New Food Item
-                    </button>
-                  </div>
                 </div>
                 <ProductTable
                   foods={filteredFoods}
-                  onDeleteFood={handleProductDeleted}
-                  onUpdateFood={handleProductUpdated}
-                />
-
-                <AddProductModal
-                  isOpen={modalOpen}
-                  onClose={() => setModalOpen(false)}
-                  onProductAdded={handleProductAdded}
-                  onCategoryAdded={handleCategoryAdded}
                 />
               </div>
             </>

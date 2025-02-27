@@ -93,7 +93,11 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders }: {
                         ₦{order.total.toLocaleString()}
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                        {order.paymentMethod}
+                        {order.payments.map((payment: { paymentMethod: string }, index: number) => (
+                          <div key={index} className="flex items-start space-x-2">
+                            <span>{payment.paymentMethod}</span>
+                          </div>
+                        ))}
                       </td>
                     </tr>
                   ))}

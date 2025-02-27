@@ -206,6 +206,21 @@ export const apiClient = {
         return handleApiError(response, "/order");
       }
       return response.json();
+    },
+
+    downloadCsv: async (startDate: string, endDate: string, foodStats: string | boolean = false) => {
+      const response = await fetch(
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&foodStats=${foodStats}`
+      );
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
     }
   }
 };

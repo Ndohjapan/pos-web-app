@@ -7,6 +7,7 @@ import OrderTable from "@/components/order/OrderTable";
 import OrderDetails from "./OrderDetails";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
+import DownloadReportModal from "../DownloadReportModal";
 
 const ITEM_PER_PAGE = 10;
 
@@ -50,7 +51,11 @@ function Order() {
   const [order, setOrder] = useState(null);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [summaryLoading, setSummaryLoading] = useState(true);
-  const [currentDate, setCurrentDate] = useState(new Date().toISOString().split("T")[0]);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [currentDate, setCurrentDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -77,9 +82,7 @@ function Order() {
     const fetchOrderSummary = async () => {
       try {
         setSummaryLoading(true);
-        const response = await apiClient.order.summary(
-          currentDate
-        );
+        const response = await apiClient.order.summary(currentDate);
         setSummary(response.data);
       } catch (error) {
         console.error("Error fetching orders:", error);
@@ -106,7 +109,6 @@ function Order() {
 
   const searchForOrders = async (query: string) => {
     try {
-
       if (query.trim() === "") {
         fetchMoreOrders(1);
         return;
@@ -118,11 +120,22 @@ function Order() {
     }
   };
 
+  const handleDownloadReport = async (startDate: string, endDate: string) => {
+    try {
+      setIsDownloading(true);
+      await apiClient.order.downloadCsv(startDate, endDate);
+    } catch (error) {
+      console.error("Error downloading report:", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="md:grid md:grid-cols-12 w-full 2xl:max-w-[1500px] py-1 px-8 md:pl-24 mt-7">
       {/* Orders Table Section (70%) */}
       <div className="md:col-span-9 pr-4">
-        <div className="sm:flex sm:items-center">
+        <div className="sm:flex sm:items-center justify-between">
           <div className="flex">
             <h1 className="text-xl font-bold text-secondary">Orders: </h1>
             <input
@@ -134,6 +147,19 @@ function Order() {
               className="ml-3 px-7 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
             />
           </div>
+          <div className="flex items-center justify-between space-x-3">
+            <button
+              onClick={() => setModalOpen(true)}
+              disabled={isDownloading}
+              className={`min-w-[150px] flex justify-center p-2 border text-sm font-medium rounded-lg text-white
+      ${isDownloading
+                  ? "bg-primary-400 cursor-not-allowed"
+                  : "bg-primary-700 hover:bg-primary-900 cursor-pointer"
+                }`}
+            >
+              {isDownloading ? "Downloading..." : "Download Order Report"}
+            </button>
+          </div>
         </div>
 
         {/* Summary Cards */}
@@ -144,9 +170,7 @@ function Order() {
         ) : (
           <>
             <div className="w-full mt-5 flex space-x-3">
-              <div
-                className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]"
-              >
+              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[0].title}</h3>
                   {cards[0].icon}
@@ -155,9 +179,7 @@ function Order() {
                   {summary ? summary.totalOrders : 0}
                 </h1>
               </div>
-              <div
-                className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]"
-              >
+              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[0].title}</h3>
                   {cards[0].icon}
@@ -183,7 +205,10 @@ function Order() {
             onClick={() => searchForOrders(searchTerm)}
             disabled={searchTerm.trim() === ""}
             type="button"
-            className={`col-span-3 md:col-span-2 w-full flex items-center justify-center rounded-lg border border-transparent  px-4 py-2 text-sm font-bold text-white shadow-sm ${searchTerm.trim() === "" ? "bg-primary-500" : "bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2"}  sm:w-auto`}
+            className={`col-span-3 md:col-span-2 w-full flex items-center justify-center rounded-lg border border-transparent  px-4 py-2 text-sm font-bold text-white shadow-sm ${searchTerm.trim() === ""
+                ? "bg-primary-500"
+                : "bg-primary-700 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2"
+              }  sm:w-auto`}
           >
             Search
           </button>
@@ -247,6 +272,14 @@ function Order() {
           </motion.div>
         )}
       </div>
+
+      <DownloadReportModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+        }}
+        onDownload={handleDownloadReport}
+      />
     </div>
   );
 }

@@ -5,20 +5,28 @@ import CustomError from "@/lib/utils/customError";
 export const foodRepository = {
   create: async ({
     name,
+    desktopId,
     category,
     quantity,
     price,
     image,
+    inStock,
   }: {
     name: string;
+    desktopId: string;
     category: { name: string; _id: string };
     quantity: number;
     price: number;
     image: string;
+    inStock: boolean;
   }): Promise<InstanceType<typeof Food> | null> => {
     try {
       await connectToDB();
-      const food = await Food.create({ name, category, quantity, price, image });
+      const food = await Food.findOneAndUpdate(
+        { desktopId },
+        { name, category, quantity, price, image, inStock },
+        { new: true, upsert: true }
+      );
       return food;
     } catch (error) {
       throw new CustomError(error.message, 500);

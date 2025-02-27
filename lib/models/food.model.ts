@@ -8,6 +8,11 @@ const foodSchema = new mongoose.Schema({
     trim: true,
     unique: true
   },
+  desktopId: {
+    type: String,
+    required: true,
+    unique: true
+  },
   category: {
     type: {
       name: {

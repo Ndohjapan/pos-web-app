@@ -3,6 +3,7 @@ import { foodRepository } from "@/lib/repository/food.repo";
 import CustomError from "../utils/customError";
 
 const formatOrders = (orders) => {
+  console.log(orders)
   return orders.map(order => ({
     orderId: order.id.toString(),
     groups: order.groups.map(group =>
@@ -14,9 +15,13 @@ const formatOrders = (orders) => {
         amount: item.amount
       }))
     ),
-    paymentMethod: order.paymentMethod.charAt(0).toUpperCase() + order.paymentMethod.slice(1),
+    payments: order.payments.map((payment: { amount: string | number; paymentMethod: string; }) => ({
+      amount: payment.amount,
+      paymentMethod: payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)
+    })),
     total: order.total,
-    datetime: order.createdAt
+    datetime: order.createdAt,
+    isDeleted: order.isDeleted ? true : false
   }));
 };
 
@@ -65,52 +70,31 @@ export const orderService = {
 
   createBatchOrders: async (orders) => {
     try {
-      // Get all orderIds from the incoming batch
-      const orderIds = orders.map(order => order.id.toString());
-
-      // Find existing orders
-      const existingOrders = await orderRepository.FindManyByFilter({
-        orderId: { $in: orderIds },
-      }, 1, 10000000);
-
-      const existingOrderIds = new Set(
-        existingOrders.docs.map(order => order.orderId)
-      );
-
-      // Filter out duplicates
-      const newOrders = orders.filter(
-        order => !existingOrderIds.has(order.id.toString())
-      );
-
-      if (newOrders.length === 0) {
-        return { totalInsert: 0 };
-      }
-
       // Get all unique foodCloudIds f  or validation
       const uniqueFoodIds = new Set(
-        newOrders.flatMap(order =>
+        orders.flatMap((order: { groups: any[]; }) =>
           order.groups.flatMap(group =>
-            group.items.map(item => item.foodCloudId)
+            group.items.map(item => item.foodId)
           )
         )
       );
 
       // Validate foods exist
       const existingFoods = await foodRepository.findManyByFilter({
-        _id: { $in: Array.from(uniqueFoodIds) },
+        desktopId: { $in: Array.from(uniqueFoodIds) },
       });
 
       const existingFoodIds = new Set(
-        existingFoods.map(food => food._id.toString())
+        existingFoods.map(food => food.desktopId)
       );
 
       // Validate all foods exist
-      for (const order of newOrders) {
+      for (const order of orders) {
         for (const group of order.groups) {
           for (const item of group.items) {
-            if (!existingFoodIds.has(item.foodCloudId)) {
+            if (!existingFoodIds.has(`${item.foodId}`)) {
               throw new CustomError(
-                `Order ${order.id}: Food with ID ${item.foodCloudId} does not exist`,
+                `Order ${order.id}: Food with ID ${item.foodId} does not exist`,
                 404
               );
             }
@@ -119,14 +103,20 @@ export const orderService = {
       }
 
       // Format orders to match database schema
-      const formattedOrders = formatOrders(newOrders);
+      const formattedOrders = formatOrders(orders);
+
+      const promises = []
 
       // Bulk insert formatted orders
-      const createdOrders = await orderRepository.bulkInsert(formattedOrders);
+      for (const order of formattedOrders) {
+        promises.push(orderRepository.create(order));
+      }
 
-      return { totalInsert: createdOrders.length };
+      // Wait for all promises to resolve
+      await Promise.all(promises);
+
+      return { totalInsert: 'all' };
     } catch (error) {
-      console.log(error);
       if (error instanceof CustomError) {
         throw error;
       }
@@ -286,6 +276,126 @@ export const orderService = {
     } catch (error) {
       throw new CustomError(error.message, error.code || 500);
     }
+  },
+
+  generateFoodStatsCsv: async (startDate: string, endDate: string) => {
+    try {
+      const startDateTime = new Date(startDate);
+      startDateTime.setHours(0, 0, 0, 0);
+
+      const endDateTime = new Date(endDate);
+      endDateTime.setHours(23, 59, 59, 999);
+
+      const pipeline = [
+        {
+          $match: {
+            datetime: {
+              $gte: startDateTime,
+              $lte: endDateTime,
+            },
+          },
+        },
+        {
+          $unwind: "$groups"
+        },
+        {
+          $unwind: "$groups"
+        },
+        {
+          $group: {
+            _id: {
+              foodId: "$groups.foodId",
+              foodName: "$groups.foodName"
+            },
+            totalQuantity: { $sum: "$groups.quantity" },
+            totalAmount: { $sum: "$groups.amount" }
+          }
+        },
+        {
+          $project: {
+            // _id: 0,
+            _id: "$_id.foodId",
+            name: "$_id.foodName",
+            totalQuantity: 1,
+            totalAmount: 1
+          }
+        },
+        {
+          $sort: { totalAmount: -1 }
+        }
+      ];
+
+      const stats = await orderRepository.aggregate(pipeline);
+
+      const csvHeaders = "Name,Total Item,Amount\n";
+      let csvContent = csvHeaders;
+
+      stats.forEach(stat => {
+        const row = [
+          stat.name,
+          stat.totalQuantity,
+          stat.totalAmount
+        ].join(',');
+        csvContent += row + '\n';
+      });
+
+
+      return csvContent;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  },
+
+  generateOrdersCsv: async (startDate: string, endDate: string) => {
+    try {
+      const startDateTime = new Date(startDate);
+      startDateTime.setHours(0, 0, 0, 0);
+
+      const endDateTime = new Date(endDate);
+      endDateTime.setHours(23, 59, 59, 999);
+
+      const orders = await orderRepository.FindManyByFilterWithDeleted({
+        datetime: {
+          $gte: startDateTime,
+          $lte: endDateTime,
+        }
+      });
+
+      const csvHeaders = "Order ID,Date,Total Item,Payment Method,Total,Delete\n";
+      let csvContent = csvHeaders;
+
+      orders.docs.forEach(order => {
+        let totalItems = 0;
+        order.groups.forEach(group => {
+          totalItems += group.length
+        });
+
+        const datetime = new Date(order.datetime).toLocaleString("en-US", {
+          month: "numeric",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).replace(/,/g, '')
+
+        const row = [
+          order.orderId,
+          `"${datetime}"`,
+          totalItems,
+          order.payments.map(p => p.paymentMethod).join('+'),
+          order.total,
+          order.isDeleted
+        ].join(',');
+        csvContent += row + '\n';
+      });
+
+
+      return csvContent;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
   }
+
 
 };
