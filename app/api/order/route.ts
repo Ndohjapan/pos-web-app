@@ -2,6 +2,14 @@ import { NextResponse } from 'next/server'
 import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
 import { orderSchema, orderDetailsSchema } from '@/lib/validations/schemas';
+import Rollbar from 'rollbar'
+
+const rollbar = new Rollbar({
+  accessToken: '27bcd0e99bbd40a4a4f915e38b6f96ee',
+  environment: process.env.NODE_ENV || 'development',
+  captureUncaught: true,
+  captureUnhandledRejections: true
+})
 
 export async function GET(request: Request) {
   try {
@@ -180,6 +188,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    rollbar.error(error);
     return NextResponse.json(
       {
         success: false,

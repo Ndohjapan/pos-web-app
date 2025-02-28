@@ -1,6 +1,14 @@
 import { orderRepository } from "@/lib/repository/order.repo";
 import { foodRepository } from "@/lib/repository/food.repo";
 import CustomError from "../utils/customError";
+import Rollbar from 'rollbar'
+
+const rollbar = new Rollbar({
+  accessToken: '27bcd0e99bbd40a4a4f915e38b6f96ee',
+  environment: process.env.NODE_ENV || 'development',
+  captureUncaught: true,
+  captureUnhandledRejections: true
+})
 
 const formatOrders = (orders) => {
   console.log(orders)
@@ -117,6 +125,7 @@ export const orderService = {
 
       return { totalInsert: 'all' };
     } catch (error) {
+      rollbar.error(error)
       if (error instanceof CustomError) {
         throw error;
       }
