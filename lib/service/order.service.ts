@@ -129,7 +129,7 @@ export const orderService = {
         error,
         orders,
         { level: 'error' },
-        '(Webhook Error): Error processing batch orders'
+        `(Webhook Error): ${error.message}`
       )
       if (error instanceof CustomError) {
         throw error;
