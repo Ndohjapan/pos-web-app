@@ -125,7 +125,12 @@ export const orderService = {
 
       return { totalInsert: 'all' };
     } catch (error) {
-      rollbar.error(error)
+      rollbar.log(
+        error,
+        orders,
+        { level: 'error' },
+        '(Webhook Error): Error processing batch orders'
+      )
       if (error instanceof CustomError) {
         throw error;
       }
