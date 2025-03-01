@@ -6,7 +6,6 @@ const foodSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
-    unique: true
   },
   desktopId: {
     type: String,
