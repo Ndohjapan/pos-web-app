@@ -103,10 +103,7 @@ export const foodService = {
     try {
       for (const foodData of foodDataArray) {
         // Upsert category
-        let category = await categoryRepository.findOneByFilter({ name: foodData.category });
-        if (!category) {
-          category = await categoryRepository.create({ name: foodData.category, desktopId: `${foodData.categoryId}` });
-        }
+        const category = await categoryRepository.create({ name: foodData.category, desktopId: `${foodData.categoryId}` });
 
         // Format food data
         const formattedFoodData = {

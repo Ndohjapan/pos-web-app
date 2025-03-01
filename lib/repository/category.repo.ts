@@ -2,11 +2,16 @@ import { connectToDB } from "@/lib/db/connection";
 import { Category } from "@/lib/models/index";
 
 export const categoryRepository = {
-  create: async (
-    categoryData: { name: string; desktopId: string }
-  ): Promise<InstanceType<typeof Category> | null> => {
+  create: async (categoryData: {
+    name: string;
+    desktopId: string;
+  }): Promise<InstanceType<typeof Category> | null> => {
     await connectToDB();
-    const category = Category.create(categoryData);
+    const category = Category.findOneAndUpdate(
+      { desktopId: categoryData.desktopId },
+      { $set: { name: categoryData.name, desktopId: categoryData.desktopId } },
+      { new: true, upsert: true }
+    );
     return category;
   },
 
