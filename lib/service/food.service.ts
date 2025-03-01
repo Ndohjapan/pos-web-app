@@ -1,6 +1,7 @@
 import { foodRepository } from "@/lib/repository/food.repo";
 import { categoryRepository } from "@/lib/repository/category.repo";
 import CustomError from "../utils/customError";
+import { rollbar } from "../db/logging";
 
 function CleanImmutableFields(updateData: object) {
   delete updateData.name;
@@ -126,6 +127,12 @@ export const foodService = {
         await foodRepository.create(formattedFoodData);
       }
     } catch (error) {
+      rollbar.log(
+        error,
+        { foodDataArray },
+        { level: 'error' },
+        `(Webhook Error): ${error.message}`
+      )
       throw new CustomError(error.message, error.code || 500);
     }
   }
