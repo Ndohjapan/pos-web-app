@@ -1,4 +1,6 @@
-import { IoFastFood } from "react-icons/io5"; 
+import { FaMoneyBillWave } from "react-icons/fa";
+import { BsReceipt } from "react-icons/bs";
+import { IoFastFood } from "react-icons/io5";
 import React from 'react'
 import { BsCart3 } from "react-icons/bs";
 import { FiPackage } from "react-icons/fi";
@@ -21,6 +23,15 @@ const tabs = [
     name: 'Food Analytics',
     icon: <IoFastFood />,
   },
+  {
+    name: 'Expenses',
+    icon: <BsReceipt />,
+  },
+  {
+    name: 'Purchases',
+    icon: <FaMoneyBillWave />,
+  },
+
 ]
 
 function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {
@@ -28,10 +39,10 @@ function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {
     <div className='w-full mt-3 bg-white'>
       {/* Desktop version */}
       <div className='hidden md:flex justify-between items-center m-auto'>
-        <div className='w-[33%] m-auto flex gap-4 justify-around'>
+        <div className='w-[60%] m-auto flex gap-4 justify-around'>
           {tabs.map((tab, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               onClick={() => onTabChange(tab.name)}
               className={`flex items-center gap-2 cursor-pointer px-4 py-2 text-sm border border-[#DCDCDC] rounded-full ${activeTab === tab.name ? 'bg-primary-700 shadow-lg text-white' : 'text-secondary'}`}
             >
@@ -46,10 +57,10 @@ function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {
       <div className='flex md:hidden'>
         <div className='w-full flex gap-2 justify-around'>
           {tabs.map((tab, index) => (
-            <div 
-              key={index} 
+            <div
+              key={index}
               onClick={() => onTabChange(tab.name)}
-              className={`flex flex-col items-center gap-1 cursor-pointer px-3 py-2 border border-[#DCDCDC] rounded-lg ${activeTab === tab.name ? 'bg-primary-700 shadow-lg text-white' : 'text-secondary'}`}
+              className={`flex flex-col items-center justify-center gap-1 cursor-pointer px-3 py-2 border border-[#DCDCDC] rounded-lg ${activeTab === tab.name ? 'bg-primary-700 shadow-lg text-white' : 'text-secondary'}`}
             >
               {tab.icon}
               <p className='text-xs'>{tab.name}</p>

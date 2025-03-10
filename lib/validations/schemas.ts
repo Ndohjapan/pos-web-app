@@ -62,3 +62,61 @@ export const orderDetailsSchema = z.array(
     datetime: z.coerce.date(),
   })
 );
+
+export const expensesSchema = z.array(
+  z.object({
+    name: z.string().nonempty(),
+    amount: z.number().positive(),
+    description: z.string().optional(),
+    paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']),
+    dateCreated: z.coerce.date()
+  })
+);
+
+export const expensesUpdateSchema = z.object({
+  name: z.string().optional(),
+  amount: z.number().positive(en["price-format"]).optional(),
+  description: z.string().optional(),
+  paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']).optional(),
+  dateCreated: z.coerce.date().optional(),
+  id: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i, en["id-required"])
+    .nonempty(),
+});
+
+export const expensesGetSchema = z.object({
+  date: z.coerce.date().optional(),
+  search: z.string().optional(),
+  summary: z.coerce.date().optional(),
+});
+
+export const purchasesSchema = z.array(
+  z.object({
+    name: z.string().nonempty(),
+    quantity: z.number().positive(),
+    unitPrice: z.number().positive(),
+    totalAmount: z.number().positive(),
+    paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']),
+    dateCreated: z.coerce.date()
+  })
+);
+
+export const purchasesUpdateSchema = z.object({
+  name: z.string().optional(),
+  quantity: z.number().positive(en["price-format"]).optional(),
+  unitPrice: z.number().positive(en["price-format"]).optional(),
+  totalAmount: z.number().positive(en["price-format"]).optional(),
+  paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']).optional(),
+  dateCreated: z.coerce.date().optional(),
+  id: z
+    .string()
+    .regex(/^[a-f\d]{24}$/i, en["id-required"])
+    .nonempty(),
+});
+
+export const purchasesGetSchema = z.object({
+  date: z.coerce.date().optional(),
+  search: z.string().optional(),
+  summary: z.coerce.date().optional(),
+});

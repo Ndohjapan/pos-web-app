@@ -1,14 +1,8 @@
 import { connectToDB } from "@/lib/db/connection";
 import { Order } from "@/lib/models/index";
 import CustomError from "@/lib/utils/customError";
-import Rollbar from 'rollbar'
+import { rollbar } from "../db/logging";
 
-const rollbar = new Rollbar({
-  accessToken: '27bcd0e99bbd40a4a4f915e38b6f96ee',
-  environment: process.env.NODE_ENV || 'development',
-  captureUncaught: true,
-  captureUnhandledRejections: true
-})
 
 
 export const orderRepository = {
@@ -51,7 +45,19 @@ export const orderRepository = {
       );
       return order;
     } catch (error) {
-      rollbar.error(error)
+      rollbar.log(
+        error,
+        {
+          orderId,
+          groups,
+          total,
+          datetime,
+          isDeleted,
+          payments
+        },
+        { level: 'error' },
+        `(Webhook Error): ${error.message}`
+      )
       throw new CustomError(error.message, 500);
     }
   },
@@ -80,7 +86,11 @@ export const orderRepository = {
       const ordersCreated = await Order.insertMany(orders);
       return ordersCreated;
     } catch (error) {
-      rollbar.error(error)
+      rollbar.log(
+        error,
+        { level: 'error' },
+        `(Webhook Error): ${error.message}`
+      )
       throw new CustomError(error.message, 500);
     }
   },

@@ -1,3 +1,4 @@
+import { PurchaseEntry } from "@/types/Purchases";
 import toast from "react-hot-toast";
 
 const BASE_URL = "/api";
@@ -142,6 +143,206 @@ export const apiClient = {
 
       if (!response.ok) {
         return handleApiError(response, "/food");
+      }
+      return response;
+    },
+  },
+
+  expenses: {
+    create: async (expenses: Array<{
+      name: string;
+      amount: number;
+      description?: string;
+      paymentMethod: 'Cash' | 'Transfer' | 'Card' | 'Other';
+      dateCreated: string;
+    }>) => {
+      const response = await fetch(`${BASE_URL}/expenses`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify({ expenses }),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
+    byDate: async (date: string) => {
+      const response = await fetch(`${BASE_URL}/expenses?date=${date}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
+    summary: async (date: string) => {
+      const response = await fetch(`${BASE_URL}/expenses?summary=${date}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
+    search: async (query: string) => {
+      const response = await fetch(`${BASE_URL}/expenses?search=${query}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
+    update: async (id: string, expensesData: {
+      name: string;
+      amount: number;
+      description: string;
+      paymentMethod: 'Cash' | 'Transfer' | 'Card' | 'Other';
+      dateCreated: string
+    }) => {
+      const response = await fetch(`${BASE_URL}/expenses/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify(expensesData),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${BASE_URL}/expenses/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response;
+    },
+  },
+
+  purchases: {
+    create: async (purchases: Array<PurchaseEntry>) => {
+      const response = await fetch(`${BASE_URL}/purchases`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify({ purchases }),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    byDate: async (date: string) => {
+      const response = await fetch(`${BASE_URL}/purchases?date=${date}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    summary: async (date: string) => {
+      const response = await fetch(`${BASE_URL}/purchases?summary=${date}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    search: async (query: string) => {
+      const response = await fetch(`${BASE_URL}/purchases?search=${query}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    update: async (id: string, purchasesData: PurchaseEntry) => {
+      const response = await fetch(`${BASE_URL}/purchases/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+        body: JSON.stringify(purchasesData),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    delete: async (id: string) => {
+      const response = await fetch(`${BASE_URL}/purchases/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
       }
       return response;
     },

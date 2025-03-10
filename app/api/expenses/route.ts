@@ -1,0 +1,156 @@
+import { NextResponse } from 'next/server'
+import { expensesService } from '@/lib/service/expenses.service'
+import { expensesSchema, expensesGetSchema } from '@/lib/validations/schemas'
+import { authService } from '@/lib/service/auth.service'
+
+export async function POST(request: Request) {
+  try {
+
+    await authService.validateAuthToken(request);
+
+    const body = await request.json()
+
+    const result = await expensesSchema.safeParseAsync(body.expenses);
+
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Validation failed',
+          errors: result.error.errors
+        },
+        { status: 400 }
+      );
+    }
+
+    const expenses = await expensesService.createExpenses(body.expenses)
+
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: expenses,
+      },
+      { status: 200 }
+    )
+  } catch (error: unknown) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message
+      },
+      { status: error.code || 401 }
+    )
+  }
+}
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const date = searchParams.get("date");
+    const search = searchParams.get("search");
+    const summary = searchParams.get("summary");
+
+    await authService.validateAuthToken(request);
+
+
+    // Get order summary by date
+    if (summary) {
+      const result = await expensesGetSchema.safeParseAsync({ summary });
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const expenses = await expensesService.getExpensesSummary(summary);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: expenses,
+        },
+        { status: 200 }
+      )
+    }
+
+    // Get orders by date
+    if (date) {
+      const result = await expensesGetSchema.safeParseAsync({ date });
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const orders = await expensesService.getAllExpensesByDate(date);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: orders,
+        },
+        { status: 200 }
+      )
+    }
+
+    // Search orders
+    if (search) {
+      const result = await expensesGetSchema.safeParseAsync({ search });
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const expenses = await expensesService.searchExpenses(search);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: expenses,
+        },
+        { status: 200 }
+      )
+    }
+
+    const defaultDate = new Date().toISOString().slice(0, 16);
+    const expenses = await expensesService.getAllExpensesByDate(defaultDate);
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: expenses,
+      },
+      { status: 200 }
+    )
+
+
+  } catch (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message
+      },
+      { status: error.code || 500 }
+    )
+  }
+}
