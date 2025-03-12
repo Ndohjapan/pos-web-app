@@ -125,7 +125,7 @@ function Expenses() {
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
       setIsDownloading(true);
-      await apiClient.order.downloadCsv(startDate, endDate);
+      await apiClient.purchases.downloadReport(startDate, endDate);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {
@@ -135,6 +135,7 @@ function Expenses() {
 
   const handlePurchasesAdded = (newPurchases: PurchasesData[]) => {
     setPurchases((prevPurchases) => [...newPurchases, ...prevPurchases]);
+    fetchPurchasesSummary()
   };
 
   const handlePurchasesDeleted = (deletedPurchaseId: string) => {

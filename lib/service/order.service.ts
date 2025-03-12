@@ -4,7 +4,6 @@ import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 
 const formatOrders = (orders) => {
-  console.log(orders)
   return orders.map(order => ({
     orderId: order.id.toString(),
     groups: order.groups.map(group =>
@@ -334,18 +333,53 @@ export const orderService = {
 
       const stats = await orderRepository.aggregate(pipeline);
 
-      const csvHeaders = "Name,Total Item,Amount\n";
-      let csvContent = csvHeaders;
 
-      stats.forEach(stat => {
-        const row = [
-          stat.name,
-          stat.totalQuantity,
-          stat.totalAmount
-        ].join(',');
-        csvContent += row + '\n';
+      // Get category information for each food
+      const enhancedStats = await Promise.all(
+        stats.map(async (stat) => {
+          const food = await foodRepository.findOneByFilter({ name: stat.name });
+          return {
+            ...stat,
+            categoryId: food?.category._id || 'Uncategorized',
+            categoryName: food?.category?.name || 'Uncategorized'
+          };
+        })
+      );
+
+
+      // Group by category
+      const groupedByCategory = enhancedStats.reduce((acc, stat) => {
+        const category = stat.categoryName;
+        if (!acc[category]) {
+          acc[category] = [];
+        }
+        acc[category].push(stat);
+        return acc;
+      }, {});
+
+      let csvContent = '';
+
+      // Generate CSV with category sections
+      Object.entries(groupedByCategory).forEach(([category, items], index) => {
+        // Add category header
+        csvContent += `${category}\n`;
+        csvContent += "Name,Total Item,Amount\n";
+
+        // Add items under category
+        items.forEach((stat: any) => {
+          const row = [
+            stat.name,
+            stat.totalQuantity,
+            stat.totalAmount
+          ].join(',');
+          csvContent += row + '\n';
+        });
+
+        // Add separation between categories (except for the last category)
+        if (index < Object.entries(groupedByCategory).length - 1) {
+          csvContent += '\n\n\n\n';
+        }
       });
-
 
       return csvContent;
     } catch (error) {
@@ -397,6 +431,55 @@ export const orderService = {
         csvContent += row + '\n';
       });
 
+      return csvContent;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  },
+
+  generatePaymentMethodsCsv: async (startDate: string, endDate: string) => {
+    try {
+      const startDateTime = new Date(startDate);
+      startDateTime.setHours(0, 0, 0, 0);
+
+      const endDateTime = new Date(endDate);
+      endDateTime.setHours(23, 59, 59, 999);
+
+      const pipeline = [
+        {
+          $match: {
+            datetime: {
+              $gte: startDateTime,
+              $lte: endDateTime,
+            },
+          },
+        },
+        {
+          $unwind: "$payments"
+        },
+        {
+          $group: {
+            _id: "$payments.paymentMethod",
+            totalAmount: { $sum: "$payments.amount" }
+          }
+        },
+        {
+          $sort: { totalAmount: -1 }
+        }
+      ];
+
+      const stats = await orderRepository.aggregate(pipeline);
+
+      const csvHeaders = "Payment Method,Total Amount\n";
+      let csvContent = csvHeaders;
+
+      stats.forEach(stat => {
+        const row = [
+          stat._id,
+          stat.totalAmount
+        ].join(',');
+        csvContent += row + '\n';
+      });
 
       return csvContent;
     } catch (error) {

@@ -19,7 +19,6 @@ function Products() {
       try {
         setIsLoading(true);
         const response = await apiClient.food.get();
-        console.log(response.data);
         setFoods(response.data);
       } catch (error) {
         console.error("Error fetching foods:", error);
@@ -37,7 +36,6 @@ function Products() {
         setIsLoading(true);
         const response = await apiClient.category.get();
         setCategories(response.data);
-        console.log(response.data);
       } catch (error) {
         console.error("Error fetching categories:", error);
       } finally {

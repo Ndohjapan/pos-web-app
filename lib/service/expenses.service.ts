@@ -150,4 +150,48 @@ export const expensesService = {
       throw new CustomError(error.message, error.code || 500);
     }
   },
+
+  generateExpensesCsv: async (startDate: string, endDate: string) => {
+    try {
+      const startDateTime = new Date(startDate);
+      startDateTime.setHours(0, 0, 0, 0);
+
+      const endDateTime = new Date(endDate);
+      endDateTime.setHours(23, 59, 59, 999);
+
+      const expenses = await expenseRepository.findManyByFilter({
+        dateCreated: {
+          $gte: startDateTime,
+          $lte: endDateTime,
+        }
+      });
+
+      const csvHeaders = "Name,Amount,Description,Payment Method,Date\n";
+      let csvContent = csvHeaders;
+
+      expenses.forEach(expense => {
+        const datetime = new Date(expense.dateCreated).toLocaleString("en-US", {
+          month: "numeric",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).replace(/,/g, '')
+
+        const row = [
+          expense.name,
+          expense.amount,
+          expense.description,
+          expense.paymentMethod,
+          `"${datetime}"`,
+        ].join(',');
+        csvContent += row + '\n';
+      });
+
+      return csvContent;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  },
 };

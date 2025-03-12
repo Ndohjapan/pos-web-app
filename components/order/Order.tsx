@@ -122,8 +122,10 @@ function Order() {
 
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
+      console.log("Downloading report...");
       setIsDownloading(true);
       await apiClient.order.downloadCsv(startDate, endDate);
+      await apiClient.order.downloadPaymentMethodCsv(startDate, endDate);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {

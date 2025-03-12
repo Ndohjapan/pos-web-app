@@ -88,6 +88,19 @@ function Expenses() {
     fetchExpensesSummary();
   }, [currentDate]);
 
+
+  const fetchExpensesSummary = async () => {
+    try {
+      setSummaryLoading(true);
+      const response = await apiClient.expenses.summary(currentDate);
+      setSummary(response.data);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+    } finally {
+      setSummaryLoading(false);
+    }
+  };
+
   const fetchExpenses = async () => {
     try {
       const response = await apiClient.expenses.byDate(currentDate);
@@ -110,10 +123,11 @@ function Expenses() {
     }
   };
 
-  const handleDownloadReport = async (startDate: string, endDate: string) => {
+  const handleDownloadExpensesReport = async (startDate: string, endDate: string) => {
     try {
+      console.log("I am here")
       setIsDownloading(true);
-      await apiClient.order.downloadCsv(startDate, endDate);
+      await apiClient.expenses.downloadReport(startDate, endDate);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {
@@ -123,12 +137,14 @@ function Expenses() {
 
   const handleExpensesAdded = (newExpenses: ExpensesData[]) => {
     setExpenses((prevExpenses) => [...newExpenses, ...prevExpenses]);
+    fetchExpensesSummary()
   };
 
   const handleExpenseDeleted = (deletedExpenseId: string) => {
     setExpenses((prevExpenses) =>
       prevExpenses.filter((expense) => expense._id !== deletedExpenseId)
     );
+    fetchExpensesSummary()
   };
 
   const handleExpenseUpdated = (updatedExpense: ExpensesData) => {
@@ -263,7 +279,7 @@ function Expenses() {
         onClose={() => {
           setModalOpen(false);
         }}
-        onDownload={handleDownloadReport}
+        onDownload={handleDownloadExpensesReport}
       />
       <AddExpensesModal isOpen={addModalOpen} onClose={() => setAddModalOpen(false)} onExpensesAdded={handleExpensesAdded} />
     </div>

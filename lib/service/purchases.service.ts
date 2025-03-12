@@ -176,4 +176,49 @@ export const purchasesService = {
       throw new CustomError(error.message, error.code || 500);
     }
   },
+
+  generatePurchasesCsv: async (startDate: string, endDate: string) => {
+    try {
+      const startDateTime = new Date(startDate);
+      startDateTime.setHours(0, 0, 0, 0);
+
+      const endDateTime = new Date(endDate);
+      endDateTime.setHours(23, 59, 59, 999);
+
+      const purchases = await purchaseRepository.findManyByFilter({
+        dateCreated: {
+          $gte: startDateTime,
+          $lte: endDateTime,
+        }
+      });
+
+      const csvHeaders = "Name,Quantity, Unit Price, Total Amount,Payment Method,Date\n";
+      let csvContent = csvHeaders;
+
+      purchases.forEach(purchase => {
+        const datetime = new Date(purchase.dateCreated).toLocaleString("en-US", {
+          month: "numeric",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).replace(/,/g, '')
+
+        const row = [
+          purchase.name,
+          purchase.quantity,
+          purchase.unitPrice,
+          purchase.totalAmount,
+          purchase.paymentMethod,
+          `"${datetime}"`,
+        ].join(',');
+        csvContent += row + '\n';
+      });
+
+      return csvContent;
+    } catch (error) {
+      throw new CustomError(error.message, error.code || 500);
+    }
+  },
 };

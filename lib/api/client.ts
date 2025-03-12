@@ -252,6 +252,20 @@ export const apiClient = {
       }
       return response;
     },
+    downloadReport: async (startDate: string, endDate: string) => {
+      const response = await fetch(
+        `/api/expenses/download?startDate=${startDate}&endDate=${endDate}`
+      );
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `expenses-${startDate}-to-${endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
   },
 
   purchases: {
@@ -346,10 +360,24 @@ export const apiClient = {
       }
       return response;
     },
+    downloadReport: async (startDate: string, endDate: string) => {
+      const response = await fetch(
+        `/api/purchases/download?startDate=${startDate}&endDate=${endDate}`
+      );
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `purchases-${startDate}-to-${endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
   },
 
   order: {
-    summary: async (date) => {
+    summary: async (date: string) => {
       const response = await fetch(`${BASE_URL}/order?summary=${date}`, {
         method: "GET",
         headers: {
@@ -418,6 +446,21 @@ export const apiClient = {
       const a = document.createElement('a');
       a.href = url;
       a.download = `${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    },
+
+    downloadPaymentMethodCsv: async (startDate: string, endDate: string) => {
+      const response = await fetch(
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&paymentMethod=true`
+      );
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `paymentMethod-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

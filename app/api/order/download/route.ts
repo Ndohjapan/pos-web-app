@@ -8,6 +8,7 @@ export async function GET(request: Request) {
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
     const foodStats = searchParams.get("foodStats");
+    const paymentMethod = searchParams.get("paymentMethod");
 
     if (!startDate || !endDate) {
       return NextResponse.json(
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
       );
     }
 
-    if (foodStats === 'false') {
+    if (foodStats && foodStats === 'false') {
       const csvContent = await orderService.generateOrdersCsv(startDate, endDate);
 
       return new NextResponse(csvContent, {
@@ -27,13 +28,24 @@ export async function GET(request: Request) {
       });
     }
 
-    if (foodStats === 'true') {
+    if (foodStats && foodStats === 'true') {
       const csvContent = await orderService.generateFoodStatsCsv(startDate, endDate);
 
       return new NextResponse(csvContent, {
         headers: {
           'Content-Type': 'text/csv',
           'Content-Disposition': `attachment; filename="foods-${startDate}-to-${endDate}.csv"`
+        }
+      });
+    }
+
+    if (paymentMethod && paymentMethod === 'true') {
+      const csvContent = await orderService.generatePaymentMethodsCsv(startDate, endDate);
+      
+      return new NextResponse(csvContent, {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': `attachment; filename="payment-methods-${startDate}-to-${endDate}.csv"`
         }
       });
     }

@@ -97,7 +97,6 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
   if (!isOpen) return null;
 
   const handleCreatePurchases = async (purchases: PurchaseEntry[]) => {
-    console.log("I am here")
     const isValid = purchases.every(purchase =>
       purchase.name.trim() !== '' &&
       purchase.quantity >= 0 &&
