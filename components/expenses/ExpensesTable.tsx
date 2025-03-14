@@ -161,10 +161,9 @@ export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpen
                           onChange={(e) => handleChange(expense._id, "amount", e.target.value)}
                         />
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                        <input
-                          type="text"
-                          className="w-20 p-1 border rounded"
+                      <td className=" px-3 py-4 text-sm text-gray-500">
+                        <textarea
+                          className="w-40 p-1 border rounded resize-y min-h-[40px]"
                           value={modifiedRows[expense._id]?.description ?? expense.description}
                           onChange={(e) => handleChange(expense._id, "description", e.target.value)}
                         />
