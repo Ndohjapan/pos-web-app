@@ -128,7 +128,7 @@ export const orderRepository = {
     }
   },
 
-  FindManyByFilterWithDeleted: async (filter = {}, page = 1, limit = 100) => {
+  FindManyByFilterWithDeleted: async (filter = {}, page = 1, limit = 100000000000000000000) => {
     const options = {
       page,
       limit,
