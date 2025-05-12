@@ -377,8 +377,8 @@ export const apiClient = {
   },
 
   order: {
-    summary: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/order?summary=${date}`, {
+    summary: async (date: string, isSpecialOrder: boolean = false) => {
+      const response = await fetch(`${BASE_URL}/order?summary=${date}&isSpecialOrder=${isSpecialOrder}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -392,8 +392,8 @@ export const apiClient = {
       return response.json();
     },
 
-    byDate: async (date, page, limit) => {
-      const response = await fetch(`${BASE_URL}/order?date=${date}&page=${page}&limit=${limit}`, {
+    byDate: async (date: string, page: number, limit: number, isSpecialOrder = false) => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -407,8 +407,8 @@ export const apiClient = {
       return response.json();
     },
 
-    search: async (query, page, limit) => {
-      const response = await fetch(`${BASE_URL}/order?search=${query}&page=${page}&limit=${limit}`, {
+    search: async (query: string, page: number, limit: number, isSpecialOrder = false) => {
+      const response = await fetch(`${BASE_URL}/order?search=${query}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -422,8 +422,8 @@ export const apiClient = {
       return response.json();
     },
 
-    foodStats: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true`, {
+    foodStats: async (date: string, isSpecialOrder = false) => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true&isSpecialOrder=${isSpecialOrder}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -437,30 +437,30 @@ export const apiClient = {
       return response.json();
     },
 
-    downloadCsv: async (startDate: string, endDate: string, foodStats: string | boolean = false) => {
+    downloadCsv: async (startDate: string, endDate: string, foodStats: string | boolean = false, isSpecialOrder = false) => {
       const response = await fetch(
-        `/api/order/download?startDate=${startDate}&endDate=${endDate}&foodStats=${foodStats}`
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&foodStats=${foodStats}&isSpecialOrder=${isSpecialOrder}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
+      a.download = `${isSpecialOrder ? 'special-' : ''}${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     },
 
-    downloadPaymentMethodCsv: async (startDate: string, endDate: string) => {
+    downloadPaymentMethodCsv: async (startDate: string, endDate: string, isSpecialOrder = false) => {
       const response = await fetch(
-        `/api/order/download?startDate=${startDate}&endDate=${endDate}&paymentMethod=true`
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&paymentMethod=true&isSpecialOrder=${isSpecialOrder}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `paymentMethod-${startDate}-to-${endDate}.csv`;
+      a.download = `${isSpecialOrder ? 'special-order-' : ''}paymentMethod-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

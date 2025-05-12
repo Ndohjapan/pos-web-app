@@ -7,6 +7,8 @@ import TabsPellete from "@/components/TabsPellete";
 import Food from "@/components/food/Food";
 import Expenses from "@/components/expenses/Expenses";
 import Purchases from "@/components/purchases/Purchases";
+import SpecialOrder from "@/components/order/SpecialOrder";
+import SpecialOrderFood from "@/components/food/SpecialOrderFood";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Products");
@@ -17,8 +19,12 @@ export default function Home() {
         return <Products />;
       case "Orders Analytics":
         return <Order />;
+      case "Special Orders":
+        return <SpecialOrder />;
       case "Food Analytics":
         return <Food />
+      case "Special Order Food Analytics":
+        return <SpecialOrderFood />
       case "Purchases":
         return <Purchases />
       case "Expenses":

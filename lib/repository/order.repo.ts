@@ -10,6 +10,9 @@ export const orderRepository = {
     orderId,
     groups,
     total,
+    subTotal,
+    specialOrder,
+    serviceFee,
     datetime,
     isDeleted,
     payments
@@ -27,6 +30,9 @@ export const orderRepository = {
       ]
     ];
     total: number;
+    subTotal: number;
+    serviceFee: number;
+    specialOrder: boolean;
     datetime: Date;
     isDeleted: boolean;
     payments: [
@@ -40,7 +46,7 @@ export const orderRepository = {
       await connectToDB();
       const order = await Order.findOneAndUpdate(
         { orderId },
-        { $set: { groups, total, datetime, isDeleted, payments } },
+        { $set: { groups, total, subTotal, serviceFee, specialOrder, datetime, isDeleted, payments } },
         { upsert: true, new: true }
       );
       return order;

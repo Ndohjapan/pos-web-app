@@ -1,7 +1,7 @@
 import { AiFillCaretDown, AiFillCaretRight } from "react-icons/ai";
 import { useState } from "react";
 
-export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders }: { onSelectOrder: (order: any) => void, orders: any, fetchMoreOrders: (page: number) => void }) {
+export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders, isSpecialOrder = false }: { onSelectOrder: (order: any) => void, orders: any, fetchMoreOrders: (page: number) => void, isSpecialOrder: boolean }) {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const handleOrderClick = (order: any) => {
@@ -41,6 +41,22 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders }: {
                     >
                       Date
                     </th>
+                    {isSpecialOrder && (
+                      <>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-secondary"
+                        >
+                          SubTotal
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-3.5 text-left text-sm font-semibold text-secondary"
+                        >
+                          Service Fee
+                        </th>
+                      </>
+                    )}
                     <th
                       scope="col"
                       className="px-3 py-3.5 text-left text-sm font-semibold text-secondary"
@@ -89,6 +105,16 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders }: {
                           hour12: true,
                         })}
                       </td>
+                      {isSpecialOrder && (
+                        <>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            ₦{order.subTotal?.toLocaleString()}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                            ₦{order.serviceFee?.toLocaleString()}
+                          </td>
+                        </>
+                      )}
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         ₦{order.total.toLocaleString()}
                       </td>

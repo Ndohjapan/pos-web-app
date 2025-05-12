@@ -4,6 +4,7 @@ import { IoFastFood } from "react-icons/io5";
 import React from 'react'
 import { BsCart3 } from "react-icons/bs";
 import { FiPackage } from "react-icons/fi";
+import { IoMdGift } from "react-icons/io";
 
 interface TabsPelleteProps {
   activeTab: string;
@@ -20,8 +21,16 @@ const tabs = [
     icon: <FiPackage />,
   },
   {
+    name: 'Special Orders',
+    icon: <IoMdGift />,
+  },
+  {
     name: 'Food Analytics',
     icon: <IoFastFood />,
+  },
+  {
+    name: 'Special Order Food Analytics',
+    icon: <><IoFastFood /><IoMdGift /></>,
   },
   {
     name: 'Expenses',
@@ -39,7 +48,7 @@ function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {
     <div className='w-full mt-3 bg-white'>
       {/* Desktop version */}
       <div className='hidden md:flex justify-between items-center m-auto'>
-        <div className='w-[60%] m-auto flex gap-4 justify-around'>
+        <div className='w-[80%] m-auto flex gap-4 justify-around'>
           {tabs.map((tab, index) => (
             <div
               key={index}
@@ -55,7 +64,7 @@ function TabsPellete({ activeTab, onTabChange }: TabsPelleteProps) {
 
       {/* Mobile version */}
       <div className='flex md:hidden'>
-        <div className='w-full flex gap-2 justify-around'>
+        <div className='w-full flex gap-2 justify-around flex-wrap'>
           {tabs.map((tab, index) => (
             <div
               key={index}

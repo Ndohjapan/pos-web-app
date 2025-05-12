@@ -3,6 +3,7 @@ import { IoIosSend } from "react-icons/io";
 import { HiOutlineCash } from "react-icons/hi";
 import { useState } from "react";
 import { FaCreditCard, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { MdStars } from "react-icons/md"; // Added for special order icon
 
 const OrderDetails = ({ order }) => {
   const [openGroups, setOpenGroups] = useState(new Set());
@@ -30,6 +31,13 @@ const OrderDetails = ({ order }) => {
             <span className="text-secondary text-sm font-medium">
               ({order.groups.flat().length} items)
             </span>
+            {/* Special Order Indicator */}
+            {order.specialOrder && (
+              <span className="ml-2 inline-flex items-center text-amber-500">
+                <MdStars className="mr-1" />
+                <span className="text-xs">Special Order</span>
+              </span>
+            )}
           </h2>
           <p className="text-gray-600 text-sm">Order #{order.orderId}</p>
         </div>
@@ -128,6 +136,22 @@ const OrderDetails = ({ order }) => {
         ))}
 
         <div className="mt-4 text-sm">
+          {/* Added subTotal */}
+          <div className="flex justify-between mt-2">
+            <span className="text-gray-600">Subtotal</span>
+            <span className="text-gray-700">
+              ₦{order.subTotal ? order.subTotal.toLocaleString() : '0'}
+            </span>
+          </div>
+          
+          {/* Added serviceFee */}
+          <div className="flex justify-between mt-2">
+            <span className="text-gray-600">Service Fee</span>
+            <span className="text-gray-700">
+              ₦{order.serviceFee ? order.serviceFee.toLocaleString() : '0'}
+            </span>
+          </div>
+          
           <div className="flex justify-between mt-2 border-t pt-2">
             <span className="font-bold">Total</span>
             <span className="font-bold text-primary-700">

@@ -8,11 +8,14 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const date = searchParams.get("date");
+    const specialOrder = searchParams.get("isSpecialOrder")
     const search = searchParams.get("search");
     const summary = searchParams.get("summary");
     const food = searchParams.get("food");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "100");
+
+    const isSpecialOrders = !specialOrder ? false : Boolean(specialOrder) ? specialOrder == "true" ? true : false : false;
 
     await authService.validateAuthToken(request);
 
@@ -31,7 +34,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getFoodOrderStats(date);
+      const orders = await orderService.getFoodOrderStats(date, isSpecialOrders);
 
       return NextResponse.json(
         {
@@ -57,7 +60,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getAllOrdersByDate(date, page, limit);
+      const orders = await orderService.getAllOrdersByDate(date, page, limit, isSpecialOrders);
 
       return NextResponse.json(
         {
@@ -83,7 +86,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.searchOrders(search, page, limit);
+      const orders = await orderService.searchOrders(search, page, limit, isSpecialOrders);
 
       return NextResponse.json(
         {
@@ -109,7 +112,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getOrdersSummary(summary);
+      const orders = await orderService.getOrdersSummary(summary, isSpecialOrders);
 
       return NextResponse.json(
         {

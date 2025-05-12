@@ -19,6 +19,9 @@ const formatOrders = (orders) => {
       amount: payment.amount,
       paymentMethod: payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)
     })),
+    subTotal: order.subTotal,
+    specialOrder: order.specialOrder > 0 ? true : false,
+    serviceFee: order.serviceFee,
     total: order.total,
     datetime: order.createdAt,
     isDeleted: order.isDeleted ? true : false
@@ -145,7 +148,8 @@ export const orderService = {
   getAllOrdersByDate: async (
     date: string,
     page: number = 1,
-    limit: number = 100
+    limit: number = 100,
+    specialOrder: boolean = false
   ) => {
     try {
       const startOfDay = new Date(date);
@@ -160,6 +164,7 @@ export const orderService = {
             $gte: startOfDay,
             $lte: endOfDay,
           },
+          specialOrder
         },
         page,
         limit
@@ -170,7 +175,7 @@ export const orderService = {
     }
   },
 
-  getOrdersSummary: async (date: string) => {
+  getOrdersSummary: async (date: string, specialOrder: boolean = false) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -185,6 +190,7 @@ export const orderService = {
               $gte: startOfDay,
               $lte: endOfDay,
             },
+            specialOrder
           },
         },
         {
@@ -206,15 +212,16 @@ export const orderService = {
   searchOrders: async (
     query: string,
     page: number = 1,
-    limit: number = 100
+    limit: number = 100,
+    specialOrder: boolean = false
   ) => {
     try {
       const searchRegex = new RegExp(query, "gi");
 
       const filter = {
         $or: [
-          { orderId: { $regex: searchRegex } },
-          { "groupDetails.foodname": { $regex: searchRegex } },
+          { orderId: { $regex: searchRegex }, specialOrder },
+          { "groupDetails.foodname": { $regex: searchRegex }, specialOrder },
         ],
       };
 
@@ -229,7 +236,7 @@ export const orderService = {
     }
   },
 
-  getFoodOrderStats: async (date: string) => {
+  getFoodOrderStats: async (date: string, specialOrder: boolean = false) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -245,6 +252,7 @@ export const orderService = {
               $gte: startOfDay,
               $lte: endOfDay,
             },
+            specialOrder
           },
         },
         {
@@ -284,7 +292,7 @@ export const orderService = {
     }
   },
 
-  generateFoodStatsCsv: async (startDate: string, endDate: string) => {
+  generateFoodStatsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -299,6 +307,7 @@ export const orderService = {
               $gte: startDateTime,
               $lte: endDateTime,
             },
+            specialOrder
           },
         },
         {
@@ -387,7 +396,7 @@ export const orderService = {
     }
   },
 
-  generateOrdersCsv: async (startDate: string, endDate: string) => {
+  generateOrdersCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -399,10 +408,11 @@ export const orderService = {
         datetime: {
           $gte: startDateTime,
           $lte: endDateTime,
-        }
+        },
+        specialOrder
       });
 
-      const csvHeaders = "Order ID,Date,Total Item,Payment Method,Total,Deleted\n";
+      const csvHeaders = "Order ID,Date,Sub Total, Service Fee,Total Item,Payment Method,Total,Deleted\n";
       let csvContent = csvHeaders;
 
       orders.docs.forEach(order => {
@@ -425,6 +435,8 @@ export const orderService = {
           `"${datetime}"`,
           totalItems,
           order.payments.map(p => p.paymentMethod).join('+'),
+          order.subTotal,
+          order.serviceFee,
           order.total,
           order.isDeleted
         ].join(',');
@@ -437,7 +449,7 @@ export const orderService = {
     }
   },
 
-  generatePaymentMethodsCsv: async (startDate: string, endDate: string) => {
+  generatePaymentMethodsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -452,6 +464,7 @@ export const orderService = {
               $gte: startDateTime,
               $lte: endDateTime,
             },
+            specialOrder
           },
         },
         {

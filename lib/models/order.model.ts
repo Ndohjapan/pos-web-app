@@ -43,6 +43,18 @@ const orderSchema = new mongoose.Schema(
     payments: [
       PaymentSchema,
     ],
+    subTotal: {
+      type: Number,
+      required: true
+    },
+    specialOrder: {
+      type: Boolean,
+      default: false
+    },
+    serviceFee: {
+      type: Number,
+      default: 0
+    },
     total: {
       type: Number,
       required: true,
