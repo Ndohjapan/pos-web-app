@@ -412,7 +412,7 @@ export const orderService = {
         specialOrder
       });
 
-      const csvHeaders = "Order ID,Date,Sub Total, Service Fee,Total Item,Payment Method,Total,Deleted\n";
+      const csvHeaders = "Order ID,Date,Total Items, Payment Method,Sub Total,Service Fee,Total,Deleted\n";
       let csvContent = csvHeaders;
 
       orders.docs.forEach(order => {
