@@ -21,8 +21,6 @@ export default function CreateInvoicePage() {
     setError(null);
     setSuccessMessage(null);
 
-    console.log("form data is  ", formData)
-
     try {
       const response = await fetch('/api/invoices', {
         method: 'POST',

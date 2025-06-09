@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${inter.className} antialiased`}>
         <NavWrapper />
-        <main className="pt-16">
+        <main className="">
           {" "}
           {/* Add padding-top to account for fixed navbar */}
           {children}

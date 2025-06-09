@@ -164,7 +164,7 @@ function Expenses() {
   };
 
   return (
-    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 md:px-24 mt-7">
+    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 mt-7">
       {/* Orders Table Section (70%) */}
       <div className="pr-4">
         <div className="sm:flex md:items-center md:justify-between flex-col space-y-2 md:space-y-0 md:flex-row">
