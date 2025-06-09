@@ -70,7 +70,7 @@ function SpecialOrderFood() {
   };
 
   return (
-    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 md:pl-24 mt-7">
+    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 mt-7">
       <div className="">
         <div className="sm:flex md:items-center md:justify-between flex-col space-y-2 md:space-y-0 md:flex-row">
           <div className="flex">

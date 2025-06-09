@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Order from "@/components/order/Order";
 import Products from "@/components/product/Products";
-import TabsPellete from "@/components/TabsPellete";
+import Sidebar from "@/components/Sidebar";
 import Food from "@/components/food/Food";
 import Expenses from "@/components/expenses/Expenses";
 import Purchases from "@/components/purchases/Purchases";
 import SpecialOrder from "@/components/order/SpecialOrder";
 import SpecialOrderFood from "@/components/food/SpecialOrderFood";
+import InvoicesPage from "./invoices/page";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("Products");
@@ -22,24 +23,30 @@ export default function Home() {
       case "Special Orders":
         return <SpecialOrder />;
       case "Food Analytics":
-        return <Food />
+        return <Food />;
       case "Special Order Food Analytics":
-        return <SpecialOrderFood />
+        return <SpecialOrderFood />;
       case "Purchases":
-        return <Purchases />
+        return <Purchases />;
       case "Expenses":
-        return <Expenses />
+        return <Expenses />;
+      case "Invoices":
+        return <InvoicesPage />;
       default:
         return <Products />;
     }
   };
 
   return (
-    <>
-      <div>
-        <TabsPellete activeTab={activeTab} onTabChange={setActiveTab} />
-        {renderContent()}
+    <div className="flex min-h-screen bg-gray-50">
+      <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Main Content */}
+      <div className="flex-1 md:ml-0">
+        <div className="p-4 md:p-6">
+          <div className="ml-0 md:ml-4">{renderContent()}</div>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

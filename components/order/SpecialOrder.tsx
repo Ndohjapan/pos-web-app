@@ -136,7 +136,7 @@ function SpecialOrder() {
   };
 
   return (
-    <div className="md:grid md:grid-cols-12 w-full 2xl:max-w-[1500px] py-1 px-8 md:pl-24 mt-7">
+    <div className="md:grid md:grid-cols-12 w-full 2xl:max-w-[1500px] py-1 px-8  mt-7">
       {/* Orders Table Section (70%) */}
       <div className="md:col-span-9 pr-4">
         <div className="sm:flex md:items-center md:justify-between flex-col space-y-2 md:space-y-0 md:flex-row">
