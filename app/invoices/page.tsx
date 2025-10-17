@@ -343,12 +343,10 @@ export default function InvoicesPage() {
         </div>
         <div class="details-block">
           <h4>Our Bank Details:</h4>
-          ${
-            invoice.ourAccountDetails
-              .split(', ')
-              .map((line) => `<p>${line}</p>`)
-              .join('')
-          }
+          ${invoice.ourAccountDetails
+            .split(", ")
+            .map((line) => `<p>${line}</p>`)
+            .join("")}
         </div>
       </div>
 
@@ -389,6 +387,7 @@ export default function InvoicesPage() {
         <p>Thank you for your business!</p>
         <p>Terms & Conditions Apply: Valid for 2 weeks.</p>
         <p>Bank Details: Marthas Kitchen Enterprises<br/>GTB 0130069804</p>
+        <p>No refund policy!</p>
       </div>
     </div>
   `;
