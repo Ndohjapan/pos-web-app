@@ -316,9 +316,9 @@ export default function InvoicesPage() {
             />
             <h1 style="font-size: 28px; font-weight: 700; margin: 0; color: #1D4ED8;">Amala Oluyole</h1>
           </div>
-          <p>Obasanjo farm, oluyole Industrial Estate,</p>
+          <p>Obasanjo farm, Oluyole Industrial Estate,</p>
           <p>Oluyole, Ibadan 200273, Oyo</p>
-          <p>Phone: (555) 123-4567&nbsp;|&nbsp;Email: info@bootcampadmin.com</p>
+          <p>Phone: +234 816 265 5961</p>
         </div>
         <div class="invoice-meta">
           <h2>INVOICE</h2>
