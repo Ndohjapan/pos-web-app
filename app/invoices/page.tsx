@@ -394,12 +394,17 @@ export default function InvoicesPage() {
 
     const printWindow = window.open('', '', 'height=800,width=900');
     if (printWindow) {
-      printWindow.document.write('<!DOCTYPE html>');
-      printWindow.document.write(`<html><head><title>Invoice #${invoiceIdShort}</title></head><body>`);
+      printWindow.document.write("<!DOCTYPE html>");
+      printWindow.document.write(
+        `<html><head><title>Invoice #${invoiceIdShort}</title></head><body>`
+      );
       printWindow.document.write(printContent);
-      printWindow.document.write('</body></html>');
+      printWindow.document.write("</body></html>");
       printWindow.document.close();
-      printWindow.print();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+      }, 2000); // 1 second delay to ensure styles and images are loaded
     } else {
       alert('Failed to open print window. Please allow pop-ups for this site.');
     }
