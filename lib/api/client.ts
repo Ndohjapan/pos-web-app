@@ -439,8 +439,8 @@ export const apiClient = {
       return response.json();
     },
 
-    foodStats: async (date: string, isSpecialOrder = false) => {
-      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true&isSpecialOrder=${isSpecialOrder}`, {
+    foodStats: async (date: string, isSpecialOrder = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
