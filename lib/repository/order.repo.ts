@@ -9,6 +9,12 @@ import { getErrorMessage } from "@/lib/utils/errors";
 export const orderRepository = {
   create: async ({
     orderId,
+    branchId,
+    branchName,
+    orderNumber,
+    status,
+    discount,
+    cashierName,
     groups,
     total,
     subTotal,
@@ -18,6 +24,12 @@ export const orderRepository = {
     isDeleted,
     payments
   }: {
+    branchId?: string;
+    branchName?: string;
+    orderNumber?: number;
+    status?: string;
+    discount?: number;
+    cashierName?: string;
     orderId: string;
     groups: {
       foodName: string;
@@ -37,8 +49,24 @@ export const orderRepository = {
     try {
       await connectToDB();
       const order = await Order.findOneAndUpdate(
-        { orderId },
-        { $set: { groups, total, subTotal, serviceFee, specialOrder, datetime, isDeleted, payments } },
+        { orderId, branchId: branchId ?? 'main' },
+        {
+          $set: {
+            groups,
+            total,
+            subTotal,
+            serviceFee,
+            specialOrder,
+            datetime,
+            isDeleted,
+            payments,
+            branchName: branchName ?? '',
+            orderNumber: orderNumber ?? 0,
+            status: status ?? 'completed',
+            discount: discount ?? 0,
+            cashierName: cashierName ?? ''
+          }
+        },
         { upsert: true, new: true }
       );
       return order;

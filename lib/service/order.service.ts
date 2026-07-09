@@ -24,8 +24,17 @@ export interface DesktopPayment {
   amount: number;
 }
 
+export interface BranchIdentity {
+  branchId: string;
+  branchName: string;
+}
+
 export interface DesktopOrder {
   id: number | string;
+  orderNumber?: number;
+  status?: string;
+  discount?: number;
+  cashierName?: string | null;
   total: number;
   subTotal: number;
   serviceFee: number;
@@ -36,7 +45,11 @@ export interface DesktopOrder {
   payments: DesktopPayment[];
 }
 
-const formatOrders = (orders: DesktopOrder[], foodIdByDesktopId: Map<string, string>) => {
+const formatOrders = (
+  orders: DesktopOrder[],
+  foodIdByDesktopId: Map<string, string>,
+  branch?: BranchIdentity
+) => {
   return orders.map(order => ({
     orderId: order.id.toString(),
     groups: order.groups.map(group =>
@@ -54,6 +67,12 @@ const formatOrders = (orders: DesktopOrder[], foodIdByDesktopId: Map<string, str
       paymentMethod: payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)
     })),
     subTotal: order.subTotal,
+    branchId: branch?.branchId ?? 'main',
+    branchName: branch?.branchName ?? '',
+    orderNumber: order.orderNumber ?? 0,
+    status: order.status === 'voided' ? 'voided' : 'completed',
+    discount: order.discount ?? 0,
+    cashierName: order.cashierName ?? '',
     specialOrder: Boolean(order.specialOrder),
     serviceFee: order.serviceFee,
     total: order.total,
@@ -105,7 +124,7 @@ export const orderService = {
     }
   },
 
-  createBatchOrders: async (orders: DesktopOrder[]) => {
+  createBatchOrders: async (orders: DesktopOrder[], branch?: BranchIdentity) => {
     try {
       // Get all unique foodCloudIds f  or validation
       const uniqueFoodIds = new Set(
@@ -119,6 +138,7 @@ export const orderService = {
       // Validate foods exist
       const existingFoods = await foodRepository.findManyByFilter({
         desktopId: { $in: Array.from(uniqueFoodIds) },
+        ...(branch ? { branchId: branch.branchId } : {})
       });
 
       const existingFoodIds = new Set(
@@ -145,7 +165,7 @@ export const orderService = {
       }
 
       // Format orders to match database schema
-      const formattedOrders = formatOrders(orders, foodIdByDesktopId);
+      const formattedOrders = formatOrders(orders, foodIdByDesktopId, branch);
 
       const promises = []
 
@@ -188,7 +208,8 @@ export const orderService = {
     date: string,
     page: number = 1,
     limit: number = 100,
-    specialOrder: boolean = false
+    specialOrder: boolean = false,
+    branchId?: string
   ) => {
     try {
       const startOfDay = new Date(date);
@@ -203,7 +224,8 @@ export const orderService = {
             $gte: startOfDay,
             $lte: endOfDay,
           },
-          specialOrder
+          specialOrder,
+          ...(branchId ? { branchId } : {})
         },
         page,
         limit
@@ -214,7 +236,7 @@ export const orderService = {
     }
   },
 
-  getOrdersSummary: async (date: string, specialOrder: boolean = false) => {
+  getOrdersSummary: async (date: string, specialOrder: boolean = false, branchId?: string) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -229,7 +251,8 @@ export const orderService = {
               $gte: startOfDay,
               $lte: endOfDay,
             },
-            specialOrder
+            specialOrder,
+            ...(branchId ? { branchId } : {})
           },
         },
         {
@@ -252,15 +275,17 @@ export const orderService = {
     query: string,
     page: number = 1,
     limit: number = 100,
-    specialOrder: boolean = false
+    specialOrder: boolean = false,
+    branchId?: string
   ) => {
     try {
       const searchRegex = new RegExp(query, "gi");
 
+      const branchFilter = branchId ? { branchId } : {};
       const filter = {
         $or: [
-          { orderId: { $regex: searchRegex }, specialOrder },
-          { "groupDetails.foodname": { $regex: searchRegex }, specialOrder },
+          { orderId: { $regex: searchRegex }, specialOrder, ...branchFilter },
+          { "groupDetails.foodname": { $regex: searchRegex }, specialOrder, ...branchFilter },
         ],
       };
 
@@ -275,7 +300,7 @@ export const orderService = {
     }
   },
 
-  getFoodOrderStats: async (date: string, specialOrder: boolean = false) => {
+  getFoodOrderStats: async (date: string, specialOrder: boolean = false, branchId?: string) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -291,7 +316,8 @@ export const orderService = {
               $gte: startOfDay,
               $lte: endOfDay,
             },
-            specialOrder
+            specialOrder,
+            ...(branchId ? { branchId } : {})
           },
         },
         {

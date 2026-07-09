@@ -103,7 +103,7 @@ export const foodService = {
     createdAt: string;
     updatedAt: string;
     category: string;
-  }>) => {
+  }>, branch?: { branchId: string; branchName: string }) => {
     try {
       for (const foodData of foodDataArray) {
         // Upsert category
@@ -112,6 +112,7 @@ export const foodService = {
         // Format food data
         const formattedFoodData = {
           desktopId: `${foodData.id}`,
+          branchId: branch?.branchId ?? 'main',
           name: foodData.name,
           price: foodData.price,
           quantity: foodData.quantity,

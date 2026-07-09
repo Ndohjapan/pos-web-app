@@ -8,6 +8,7 @@ export const foodRepository = {
   create: async ({
     name,
     desktopId,
+    branchId,
     category,
     quantity,
     price,
@@ -16,6 +17,7 @@ export const foodRepository = {
   }: {
     name: string;
     desktopId?: string;
+    branchId?: string;
     category: { name: string; _id: string };
     quantity: number;
     price: number;
@@ -25,7 +27,7 @@ export const foodRepository = {
     try {
       await connectToDB();
       const food = await Food.findOneAndUpdate(
-        { desktopId },
+        { desktopId, branchId: branchId ?? 'main' },
         { name, category, quantity, price, image, inStock },
         { new: true, upsert: true }
       );

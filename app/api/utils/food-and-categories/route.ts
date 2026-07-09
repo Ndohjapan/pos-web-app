@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     validateIngestKey(request);
     const body = await request.json();
 
-    await foodService.bulkCreateFood(body.foods);
+    await foodService.bulkCreateFood(body.foods, body.branch);
 
     return NextResponse.json(
       {
