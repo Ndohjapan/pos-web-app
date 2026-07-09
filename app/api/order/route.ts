@@ -3,6 +3,7 @@ import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
 import { orderSchema } from '@/lib/validations/schemas';
 import { rollbar } from '@/lib/db/logging';
+import { validateIngestKey } from '@/lib/service/ingestAuth';
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export async function GET(request: Request) {
@@ -167,6 +168,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    validateIngestKey(request);
     const body = await request.json();
 
     // const result = await orderDetailsSchema.safeParseAsync(body.orders);

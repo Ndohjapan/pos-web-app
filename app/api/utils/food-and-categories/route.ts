@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server'
 import { foodService } from '@/lib/service/food.service'
 import { rollbar } from '@/lib/db/logging';
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
+import { validateIngestKey } from '@/lib/service/ingestAuth';
 
 export async function POST(request: Request) {
   try {
-
+    validateIngestKey(request);
     const body = await request.json();
 
     await foodService.bulkCreateFood(body.foods);
