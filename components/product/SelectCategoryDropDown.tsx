@@ -1,9 +1,19 @@
 import { useState, useRef, useEffect } from "react";
 
-const SelectCategoryDropDown = ({ categories, onSelect, onAddNew }) => {
+import Category from "@/types/Category";
+
+const SelectCategoryDropDown = ({
+  categories,
+  onSelect,
+  onAddNew,
+}: {
+  categories: Category[];
+  onSelect: (category: Category) => void;
+  onAddNew: () => void;
+}) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const filteredCategories = categories.filter((cat) =>
     cat.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -11,8 +21,8 @@ const SelectCategoryDropDown = ({ categories, onSelect, onAddNew }) => {
 
   // Close dropdown when clicking outside
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
     };

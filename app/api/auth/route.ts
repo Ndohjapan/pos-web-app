@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { authService } from '@/lib/service/auth.service'
 import { loginSchema } from '@/lib/validations/schemas'
+import { getErrorMessage } from "@/lib/utils/errors";
 
 export async function POST(request: Request) {
   try {
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
       { status: 401 }
     )

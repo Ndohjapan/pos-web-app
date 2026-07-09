@@ -1,6 +1,17 @@
 
 import mongoose from 'mongoose';
 
+export interface FoodDocument extends mongoose.Document {
+  name: string;
+  desktopId?: string;
+  category: { name: string; _id: mongoose.Types.ObjectId | string };
+  quantity: number;
+  price: number;
+  inStock: boolean;
+  image: string;
+  isDeleted: boolean;
+}
+
 const foodSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -51,6 +62,7 @@ const foodSchema = new mongoose.Schema({
   timestamps: true
 });
 
-const Food = mongoose.models.food || mongoose.model('food', foodSchema);
+const Food = (mongoose.models.food ||
+  mongoose.model<FoodDocument>('food', foodSchema)) as mongoose.Model<FoodDocument>;
 
 export default Food;

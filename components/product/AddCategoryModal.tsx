@@ -2,7 +2,17 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { apiClient } from "@/lib/api/client";
 
-const AddCategoryModal = ({ isOpen, onClose, onAddCategory }) => {
+import Category from "@/types/Category";
+
+const AddCategoryModal = ({
+  isOpen,
+  onClose,
+  onAddCategory,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onAddCategory: (category: Category) => void;
+}) => {
   const [categoryName, setCategoryName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 

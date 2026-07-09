@@ -6,20 +6,26 @@ import SelectCategoryDropDown from "@/components/product/SelectCategoryDropDown"
 import { apiClient } from "@/lib/api/client";
 import { UploadImage } from "@/lib/utils/uploadImage";
 import Category from "@/types/Category";
+import Food from "@/types/Food";
 
 const AddProductModal = ({
   isOpen,
   onClose,
   onProductAdded,
   onCategoryAdded,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onProductAdded: (food: Food) => void;
+  onCategoryAdded: (category: Category) => void;
 }) => {
   const [productName, setProductName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [category, setCategory] = useState<Category | null>(null);
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [image, setImage] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
@@ -37,8 +43,8 @@ const AddProductModal = ({
     fetchCategories();
   }, []);
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     const maxSize = 0.5 * 1024 * 1024;
 
     if (file && file.size > maxSize) {
@@ -46,10 +52,12 @@ const AddProductModal = ({
       return;
     }
 
-    setImage(file);
     if (file) {
+      setImage(file);
       const reader = new FileReader();
-      reader.onloadend = () => setPreview(reader.result);
+      reader.onloadend = () => {
+        if (typeof reader.result === "string") setPreview(reader.result);
+      };
       reader.readAsDataURL(file);
     }
   };

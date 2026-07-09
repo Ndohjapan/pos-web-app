@@ -8,7 +8,7 @@ import { apiClient } from "@/lib/api/client";
 const PAYMENT_METHODS = ["Cash", "Transfer", "Card", "Others"];
 
 export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpense }: { expenses: ExpensesData[], onDeleteExpense: (expenseId: string) => void, onUpdateExpense: (updatedExpense: ExpensesData) => void }) {
-  const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<ExpensesData>>>({});
+  const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<ExpensesData> & { isModified?: boolean }>>({});
   const [isUpdating, setIsUpdating] = useState<Record<string, boolean>>({});
 
   const handleChange = (expenseId: string, field: keyof ExpensesData, value: any) => {
@@ -35,7 +35,7 @@ export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpen
             key !== "isModified" &&
             originalExpense &&
             key in originalExpense &&
-            updatedRow[key] !== originalExpense[key as keyof ExpensesData])
+            updatedRow[key as keyof ExpensesData] !== originalExpense[key as keyof ExpensesData])
       ) {
         const { [expenseId]: _, ...rest } = prev;
         return rest;

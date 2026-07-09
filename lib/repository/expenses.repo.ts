@@ -1,6 +1,7 @@
 import { connectToDB } from "@/lib/db/connection";
 import { Expenses } from "@/lib/models/index";
 import CustomError from "@/lib/utils/customError";
+import { getErrorMessage } from "@/lib/utils/errors";
 
 export interface Expense {
   name: string;
@@ -29,7 +30,7 @@ export const expenseRepository = {
       });
       return expense;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -41,7 +42,7 @@ export const expenseRepository = {
       const createdExpenses = await Expenses.insertMany(expenses);
       return createdExpenses;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -62,7 +63,7 @@ export const expenseRepository = {
       });
       return expense;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -77,7 +78,7 @@ export const expenseRepository = {
       }).sort({ dateCreated: -1 });
       return expenses;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -115,7 +116,7 @@ export const expenseRepository = {
       const result = await Expenses.aggregate(pipeline);
       return result;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   }
 };

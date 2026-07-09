@@ -1,6 +1,7 @@
 import { expenseRepository } from "@/lib/repository/expenses.repo";
 import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export interface Expense {
   name: string;
@@ -10,7 +11,7 @@ export interface Expense {
   dateCreated: string;
 }
 
-function CleanImmutableFields(updateData: object) {
+function CleanImmutableFields(updateData: Record<string, unknown>) {
   delete updateData.isDeleted;
   return updateData;
 }
@@ -22,11 +23,11 @@ export const expensesService = {
       return result;
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         { level: "error" },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       );
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -46,7 +47,7 @@ export const expensesService = {
       });
       return expenses;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -80,7 +81,7 @@ export const expensesService = {
 
       return expenses[0];
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -98,7 +99,7 @@ export const expensesService = {
       const expenses = await expenseRepository.findManyByFilter(filter);
       return expenses;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -132,7 +133,7 @@ export const expensesService = {
 
       return expense;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -147,7 +148,7 @@ export const expensesService = {
       const expense = await expenseRepository.deleteOneById(_id);
       return expense;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -169,7 +170,7 @@ export const expensesService = {
       const csvHeaders = "Name,Amount,Description,Payment Method,Date\n";
       let csvContent = csvHeaders;
 
-      expenses.forEach(expense => {
+      expenses.forEach((expense: { dateCreated: string; name: string; amount?: number; description?: string; paymentMethod: string; quantity?: number; unitPrice?: number; totalAmount?: number }) => {
         const datetime = new Date(expense.dateCreated).toLocaleString("en-US", {
           month: "numeric",
           day: "numeric",
@@ -191,7 +192,7 @@ export const expensesService = {
 
       return csvContent;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 };

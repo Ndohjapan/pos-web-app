@@ -3,6 +3,7 @@ import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
 import { orderSchema } from '@/lib/validations/schemas';
 import { rollbar } from '@/lib/db/logging';
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export async function GET(request: Request) {
   try {
@@ -30,6 +31,13 @@ export async function GET(request: Request) {
             message: 'Validation failed',
             errors: result.error.errors
           },
+          { status: 400 }
+        );
+      }
+
+      if (!date) {
+        return NextResponse.json(
+          { success: false, message: 'date is required for food stats' },
           { status: 400 }
         );
       }
@@ -150,9 +158,9 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     )
   }
 }
@@ -185,17 +193,17 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     rollbar.log(
-      error,
+      getErrorMessage(error),
       {},
       { level: 'error' },
-      `(Webhook Error): ${error.message}`
+      `(Webhook Error): ${getErrorMessage(error)}`
     )
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     );
   }
 }

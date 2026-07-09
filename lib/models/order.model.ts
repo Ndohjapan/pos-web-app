@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { PaginateModel, Schema } from "mongoose";
 import mongoosePaginate from "mongoose-paginate-v2";
 
 const PaymentSchema: Schema = new mongoose.Schema({
@@ -73,6 +73,35 @@ const orderSchema = new mongoose.Schema(
 
 orderSchema.plugin(mongoosePaginate);
 
-const Order = mongoose.models.order || mongoose.model("order", orderSchema);
+export interface OrderItemEntry {
+  foodName: string;
+  quantity: number;
+  price: number;
+  foodId: mongoose.Types.ObjectId | string;
+  amount: number;
+}
+
+export interface PaymentEntry {
+  amount: number;
+  paymentMethod: string;
+}
+
+export interface OrderDocument extends mongoose.Document {
+  orderId: string;
+  groups: OrderItemEntry[][];
+  payments: PaymentEntry[];
+  subTotal: number;
+  specialOrder: boolean;
+  serviceFee: number;
+  total: number;
+  isDeleted: boolean;
+  datetime: Date;
+}
+
+const Order = (mongoose.models.order ||
+  mongoose.model<OrderDocument, PaginateModel<OrderDocument>>(
+    "order",
+    orderSchema
+  )) as PaginateModel<OrderDocument>;
 
 export default Order;

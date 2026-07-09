@@ -2,8 +2,41 @@ import { orderRepository } from "@/lib/repository/order.repo";
 import { foodRepository } from "@/lib/repository/food.repo";
 import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
-const formatOrders = (orders) => {
+// Shape of an order as uploaded by the desktop app (SQLite rows + children)
+export interface DesktopOrderItem {
+  foodName: string;
+  quantity: number;
+  price: number;
+  amount: number;
+  foodId: number | string;
+  foodCloudId?: string;
+}
+
+export interface DesktopOrderGroup {
+  total: number;
+  items: DesktopOrderItem[];
+}
+
+export interface DesktopPayment {
+  paymentMethod: string;
+  amount: number;
+}
+
+export interface DesktopOrder {
+  id: number | string;
+  total: number;
+  subTotal: number;
+  serviceFee: number;
+  specialOrder: number | boolean;
+  isDeleted: number | boolean;
+  createdAt: string;
+  groups: DesktopOrderGroup[];
+  payments: DesktopPayment[];
+}
+
+const formatOrders = (orders: DesktopOrder[], foodIdByDesktopId: Map<string, string>) => {
   return orders.map(order => ({
     orderId: order.id.toString(),
     groups: order.groups.map(group =>
@@ -11,16 +44,17 @@ const formatOrders = (orders) => {
         foodName: item.foodName,
         quantity: item.quantity,
         price: item.price,
-        foodId: item.foodCloudId,
+        // resolve the desktop food id (or legacy cloud id) to the cloud food _id
+        foodId: item.foodCloudId ?? foodIdByDesktopId.get(`${item.foodId}`) ?? `${item.foodId}`,
         amount: item.amount
       }))
     ),
-    payments: order.payments.map((payment: { amount: string | number; paymentMethod: string; }) => ({
+    payments: order.payments.map((payment) => ({
       amount: payment.amount,
       paymentMethod: payment.paymentMethod.charAt(0).toUpperCase() + payment.paymentMethod.slice(1)
     })),
     subTotal: order.subTotal,
-    specialOrder: order.specialOrder > 0 ? true : false,
+    specialOrder: Boolean(order.specialOrder),
     serviceFee: order.serviceFee,
     total: order.total,
     datetime: order.createdAt,
@@ -33,19 +67,19 @@ const formatOrders = (orders) => {
 export const orderService = {
   createOrder: async (orderData: {
     orderId: string;
-    groups: [
-      [
-        {
-          foodName: string;
-          quantity: number;
-          price: number;
-          foodId: string;
-          amount: number;
-        }
-      ]
-    ];
-    paymentMethod: string;
+    groups: {
+      foodName: string;
+      quantity: number;
+      price: number;
+      foodId: string;
+      amount: number;
+    }[][];
+    payments: { amount: number; paymentMethod: string }[];
     total: number;
+    subTotal: number;
+    serviceFee: number;
+    specialOrder: boolean;
+    isDeleted: boolean;
     datetime: Date;
   }) => {
     try {
@@ -67,15 +101,15 @@ export const orderService = {
       const order = await orderRepository.create(orderData);
       return order;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
-  createBatchOrders: async (orders) => {
+  createBatchOrders: async (orders: DesktopOrder[]) => {
     try {
       // Get all unique foodCloudIds f  or validation
       const uniqueFoodIds = new Set(
-        orders.flatMap((order: { groups: any[]; }) =>
+        orders.flatMap((order) =>
           order.groups.flatMap(group =>
             group.items.map(item => item.foodId)
           )
@@ -88,7 +122,12 @@ export const orderService = {
       });
 
       const existingFoodIds = new Set(
-        existingFoods.map(food => food.desktopId)
+        existingFoods.map((food) => food.desktopId)
+      );
+
+      // Map desktop ids to the cloud food _id so order items keep a valid reference
+      const foodIdByDesktopId = new Map<string, string>(
+        existingFoods.map((food) => [`${food.desktopId}`, `${food._id}`])
       );
 
       // Validate all foods exist
@@ -106,7 +145,7 @@ export const orderService = {
       }
 
       // Format orders to match database schema
-      const formattedOrders = formatOrders(orders);
+      const formattedOrders = formatOrders(orders, foodIdByDesktopId);
 
       const promises = []
 
@@ -121,17 +160,17 @@ export const orderService = {
       return { totalInsert: 'all' };
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         orders,
         { level: 'error' },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       )
       if (error instanceof CustomError) {
         throw error;
       }
       throw new CustomError(
         "Failed to process batch orders",
-        error.code || 500
+        toCustomError(error).code
       );
     }
   },
@@ -141,7 +180,7 @@ export const orderService = {
       const orders = await orderRepository.FindManyByFilter({}, page, limit);
       return orders;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -171,7 +210,7 @@ export const orderService = {
       );
       return orders;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -205,7 +244,7 @@ export const orderService = {
 
       return orders[0];
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -232,7 +271,7 @@ export const orderService = {
       );
       return orders;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -288,7 +327,7 @@ export const orderService = {
       const stats = await orderRepository.aggregate(pipeline);
       return stats;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -357,14 +396,17 @@ export const orderService = {
 
 
       // Group by category
-      const groupedByCategory = enhancedStats.reduce((acc, stat) => {
-        const category = stat.categoryName;
-        if (!acc[category]) {
-          acc[category] = [];
-        }
-        acc[category].push(stat);
-        return acc;
-      }, {});
+      const groupedByCategory = enhancedStats.reduce(
+        (acc: Record<string, typeof enhancedStats>, stat) => {
+          const category = stat.categoryName;
+          if (!acc[category]) {
+            acc[category] = [];
+          }
+          acc[category].push(stat);
+          return acc;
+        },
+        {}
+      );
 
       let csvContent = '';
 
@@ -392,7 +434,7 @@ export const orderService = {
 
       return csvContent;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -445,7 +487,7 @@ export const orderService = {
 
       return csvContent;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -496,7 +538,7 @@ export const orderService = {
 
       return csvContent;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   }
 

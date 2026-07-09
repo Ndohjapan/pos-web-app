@@ -8,6 +8,7 @@ import OrderDetails from "./OrderDetails";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
+import { CloudOrder, PaginatedDocs } from "@/types/Order";
 
 const ITEM_PER_PAGE = 10;
 
@@ -46,9 +47,9 @@ const OrderTableSkeleton = () => (
 );
 
 function SpecialOrder() {
-  const [orders, setOrders] = useState([]);
-  const [summary, setSummary] = useState(null);
-  const [order, setOrder] = useState(null);
+  const [orders, setOrders] = useState<PaginatedDocs<CloudOrder> | null>(null);
+  const [summary, setSummary] = useState<{ totalOrders: number; totalAmount: number } | null>(null);
+  const [order, setOrder] = useState<CloudOrder | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -224,14 +225,14 @@ function SpecialOrder() {
             <OrderTableSkeleton />
           </>
         ) : (
-          <>
+          orders && (
             <OrderTable
               onSelectOrder={setOrder}
               orders={orders}
               fetchMoreOrders={fetchMoreOrders}
               isSpecialOrder={true}
             />
-          </>
+          )
         )}
       </div>
 

@@ -45,7 +45,7 @@ const PurchaseTableSkeleton = () => (
 
 function Expenses() {
   const [expenses, setExpenses] = useState<ExpensesData[]>([]);
-  const [summary, setSummary] = useState(null);
+  const [summary, setSummary] = useState<{ totalExpenses: number; totalAmount: number } | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);

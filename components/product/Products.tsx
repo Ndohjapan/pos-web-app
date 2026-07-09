@@ -6,13 +6,22 @@ import { apiClient } from "@/lib/api/client";
 import ProductTable from "@/components/product/ProductTable";
 import LoadingState from "@/components/LoadingState";
 import Category from "@/types/Category";
+import Food from "@/types/Food";
 
 function Products() {
-  const [foods, setFoods] = useState([]);
+  const [foods, setFoods] = useState<Food[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [filteredFoods, setFilteredFoods] = useState([]);
+  const [filteredFoods, setFilteredFoods] = useState<Food[]>([]);
+
+  const handleProductAdded = (newProduct: Food) => {
+    setFoods((prev) => [...prev, newProduct]);
+  };
+
+  const handleCategoryAdded = (newCategory: Category) => {
+    setCategories((prev) => [...prev, newCategory]);
+  };
 
   useEffect(() => {
     const fetchFoods = async () => {
@@ -105,7 +114,10 @@ function Products() {
               </div>
             </>
           ) : (
-            <EmptyState />
+            <EmptyState
+              onProductAdded={handleProductAdded}
+              onCategoryAdded={handleCategoryAdded}
+            />
           )}
         </>
       )}

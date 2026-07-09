@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-export default function ProductTable({ foods }) {
+import Food from "@/types/Food";
+
+export default function ProductTable({ foods }: { foods: Food[] }) {
 
   return (
     <>

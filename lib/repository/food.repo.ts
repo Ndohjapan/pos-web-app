@@ -1,6 +1,8 @@
 import { connectToDB } from "@/lib/db/connection";
 import { Food } from "@/lib/models/index";
+import type { FoodDocument } from "@/lib/models/food.model";
 import CustomError from "@/lib/utils/customError";
+import { getErrorMessage } from "@/lib/utils/errors";
 
 export const foodRepository = {
   create: async ({
@@ -13,13 +15,13 @@ export const foodRepository = {
     inStock,
   }: {
     name: string;
-    desktopId: string;
+    desktopId?: string;
     category: { name: string; _id: string };
     quantity: number;
     price: number;
     image: string;
-    inStock: boolean;
-  }): Promise<InstanceType<typeof Food> | null> => {
+    inStock?: boolean;
+  }): Promise<FoodDocument | null> => {
     try {
       await connectToDB();
       const food = await Food.findOneAndUpdate(
@@ -29,11 +31,11 @@ export const foodRepository = {
       );
       return food;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
-  findAll: async (): Promise<InstanceType<typeof Food>[]> => {
+  findAll: async (): Promise<FoodDocument[]> => {
     await connectToDB();
     const foods = await Food.find({ isDeleted: false }).sort({ name: 1 });
     return foods;
@@ -41,7 +43,7 @@ export const foodRepository = {
 
   findOneByFilter: async (
     filter: object
-  ): Promise<InstanceType<typeof Food> | null> => {
+  ): Promise<FoodDocument | null> => {
     try {
       await connectToDB();
       const category = await Food.findOne({
@@ -50,13 +52,13 @@ export const foodRepository = {
       });
       return category;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
   findManyByFilter: async (
     filter: object
-  ): Promise<InstanceType<typeof Food> | null> => {
+  ): Promise<FoodDocument[]> => {
     try {
       await connectToDB();
       const foods = await Food.find({
@@ -65,7 +67,7 @@ export const foodRepository = {
       });
       return foods;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -74,7 +76,7 @@ export const foodRepository = {
     updateData: object = {},
     increamentData: object = {},
     appendData: object = {}
-  ): Promise<InstanceType<typeof Food> | null> => {
+  ): Promise<FoodDocument | null> => {
     await connectToDB();
     const food = await Food.findOneAndUpdate(
       { ...filter, isDeleted: false },
@@ -86,7 +88,7 @@ export const foodRepository = {
 
   deleteOneById: async (
     _id: string
-  ): Promise<InstanceType<typeof Food> | null> => {
+  ): Promise<FoodDocument | null> => {
     await connectToDB();
     const food = await Food.findOneAndUpdate(
       { _id, isDeleted: false },

@@ -8,9 +8,9 @@ import mongoose from 'mongoose';
 
 // Define an interface for route parameters to ensure type safety
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string; // The invoice ID from the URL path
-  };
+  }>;
 }
 
 // GET /api/invoices/[id]
@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: RouteParams) {
   // await dbConnect(); // Ensure database connection is established
 
   try {
-    const { id } = params; // Extract the invoice ID from the URL parameters
+    const { id } = await params; // Extract the invoice ID from the URL parameters
 
     // Validate if the ID is a valid MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -50,7 +50,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
   // await dbConnect(); // Ensure database connection is established
 
   try {
-    const { id } = params; // Extract the invoice ID from the URL parameters
+    const { id } = await params; // Extract the invoice ID from the URL parameters
 
     // Validate if the ID is a valid MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -90,7 +90,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
   // await dbConnect(); // Ensure database connection is established
 
   try {
-    const { id } = params; // Extract the invoice ID from the URL parameters
+    const { id } = await params; // Extract the invoice ID from the URL parameters
 
     // Validate if the ID is a valid MongoDB ObjectId
     if (!mongoose.Types.ObjectId.isValid(id)) {

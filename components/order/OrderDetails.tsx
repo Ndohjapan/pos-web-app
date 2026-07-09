@@ -4,12 +4,13 @@ import { HiOutlineCash } from "react-icons/hi";
 import { useState } from "react";
 import { FaCreditCard, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { MdStars } from "react-icons/md"; // Added for special order icon
+import { CloudOrder } from "@/types/Order";
 
-const OrderDetails = ({ order }) => {
-  const [openGroups, setOpenGroups] = useState(new Set());
+const OrderDetails = ({ order }: { order: CloudOrder }) => {
+  const [openGroups, setOpenGroups] = useState(new Set<number>());
 
   // Toggle function for accordions
-  const toggleGroup = (groupIndex) => {
+  const toggleGroup = (groupIndex: number) => {
     setOpenGroups((prev) => {
       const newOpenGroups = new Set(prev);
       if (newOpenGroups.has(groupIndex)) {

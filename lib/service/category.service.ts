@@ -1,6 +1,7 @@
 import { categoryRepository } from '@/lib/repository/category.repo';
 import CustomError from '../utils/customError';
 import { rollbar } from '../db/logging';
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export const categoryService = {
   createCategory: async (name: string, desktopId: string) => {
@@ -15,12 +16,12 @@ export const categoryService = {
       return category;
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         { name, desktopId },
         { level: 'error' },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       )
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -29,7 +30,7 @@ export const categoryService = {
       const categories = await categoryRepository.findAll();
       return categories;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   }
 };
