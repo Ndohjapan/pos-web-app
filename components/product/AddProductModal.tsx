@@ -71,41 +71,58 @@ const AddProductModal = ({
 
     let image_url = "https://res.cloudinary.com/lcu-feeding/image/upload/v1738939187/amala-oluyole/foods/bpkbfmng2np4nq18tqc7.png"
 
-    if (productName && category && price && quantity) {
-      setIsLoading(true);
-      try {
+    // Tell the user exactly what's missing instead of silently doing nothing.
+    if (!productName.trim()) {
+      toast.error("Enter the food name");
+      return;
+    }
+    if (!category) {
+      toast.error("Select a category");
+      return;
+    }
+    if (!price || parseInt(price) <= 0) {
+      toast.error("Enter a valid price");
+      return;
+    }
+    if (quantity === "" || parseInt(quantity) < 0) {
+      toast.error("Enter a valid quantity");
+      return;
+    }
 
-        if (image) {
-          const response = (await UploadImage(image)) as { secure_url: string };
-          image_url = response.secure_url
-        }
+    setIsLoading(true);
+    try {
 
-        const foodData = {
-          name: productName,
-          category: {
-            name: category.name,
-            _id: category._id,
-          },
-          quantity: parseInt(quantity),
-          price: parseInt(price),
-          image: image_url,
-        };
-
-        const food = await apiClient.food.create(foodData);
-
-        toast.success("Food Item Created");
-        onProductAdded(food.data);
-        setProductName("");
-        setCategory(null);
-        setPrice("");
-        setQuantity("");
-        setImage(null);
-        onClose();
-      } catch (error) {
-        console.error("Error adding food item:", error);
-      } finally {
-        setIsLoading(false);
+      if (image) {
+        const response = (await UploadImage(image)) as { secure_url: string };
+        image_url = response.secure_url
       }
+
+      const foodData = {
+        name: productName.trim(),
+        category: {
+          name: category.name,
+          _id: category._id,
+        },
+        quantity: parseInt(quantity),
+        price: parseInt(price),
+        image: image_url,
+      };
+
+      const food = await apiClient.food.create(foodData);
+
+      toast.success("Food Item Created");
+      onProductAdded(food.data);
+      setProductName("");
+      setCategory(null);
+      setPrice("");
+      setQuantity("");
+      setImage(null);
+      onClose();
+    } catch (error) {
+      console.error("Error adding food item:", error);
+      toast.error(error instanceof Error ? error.message : "Could not add food item");
+    } finally {
+      setIsLoading(false);
     }
   };
 
