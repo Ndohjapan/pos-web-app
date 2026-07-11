@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "migrate:branch": "node scripts/migrate-add-branchid.mjs"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",
