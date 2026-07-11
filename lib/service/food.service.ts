@@ -106,8 +106,13 @@ export const foodService = {
   }>, branch?: { branchId: string; branchName: string }) => {
     try {
       for (const foodData of foodDataArray) {
-        // Upsert category
-        const category = await categoryRepository.create({ name: foodData.category, desktopId: `${foodData.categoryId}` });
+        // Upsert category — scoped to the branch so the restaurant and walk-in
+        // store don't overwrite each other's categories that share a desktop id.
+        const category = await categoryRepository.create({
+          name: foodData.category,
+          desktopId: `${foodData.categoryId}`,
+          branchId: branch?.branchId ?? 'main'
+        });
 
         // Format food data
         const formattedFoodData = {
