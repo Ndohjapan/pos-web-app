@@ -8,6 +8,7 @@ import OrderDetails from "./OrderDetails";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
+import { CloudOrder, PaginatedDocs } from "@/types/Order";
 
 const ITEM_PER_PAGE = 10;
 
@@ -46,9 +47,9 @@ const OrderTableSkeleton = () => (
 );
 
 function SpecialOrder() {
-  const [orders, setOrders] = useState([]);
-  const [summary, setSummary] = useState(null);
-  const [order, setOrder] = useState(null);
+  const [orders, setOrders] = useState<PaginatedDocs<CloudOrder> | null>(null);
+  const [summary, setSummary] = useState<{ totalOrders: number; totalAmount: number } | null>(null);
+  const [order, setOrder] = useState<CloudOrder | null>(null);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -57,6 +58,15 @@ function SpecialOrder() {
     new Date().toISOString().split("T")[0]
   );
   const [searchTerm, setSearchTerm] = useState("");
+  const [branch, setBranch] = useState("");
+  const [branches, setBranches] = useState<{ branchId: string; branchName: string }[]>([]);
+
+  useEffect(() => {
+    apiClient.branches
+      .list()
+      .then((response) => setBranches(response.data ?? []))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -66,7 +76,8 @@ function SpecialOrder() {
           currentDate,
           1,
           ITEM_PER_PAGE,
-          true
+          true,
+          branch
         );
         setOrders(response.data);
       } catch (error) {
@@ -77,13 +88,13 @@ function SpecialOrder() {
     };
 
     fetchOrders();
-  }, [currentDate]);
+  }, [currentDate, branch]);
 
   useEffect(() => {
     const fetchOrderSummary = async () => {
       try {
         setSummaryLoading(true);
-        const response = await apiClient.order.summary(currentDate, true);
+        const response = await apiClient.order.summary(currentDate, true, branch);
         setSummary(response.data);
       } catch (error) {
         console.error("Error fetching orders:", error);
@@ -93,7 +104,7 @@ function SpecialOrder() {
     };
 
     fetchOrderSummary();
-  }, [currentDate]);
+  }, [currentDate, branch]);
 
   const fetchMoreOrders = async (page: number) => {
     try {
@@ -101,7 +112,8 @@ function SpecialOrder() {
         currentDate,
         page,
         ITEM_PER_PAGE,
-        true
+        true,
+        branch
       );
       setOrders(response.data);
     } catch (error) {
@@ -115,7 +127,7 @@ function SpecialOrder() {
         fetchMoreOrders(1);
         return;
       }
-      const response = await apiClient.order.search(query.trim(), 1, 100, true);
+      const response = await apiClient.order.search(query.trim(), 1, 100, true, branch);
       setOrders(response.data);
     } catch (error) {
       console.error("Error searching for orders:", error);
@@ -150,6 +162,20 @@ function SpecialOrder() {
               onChange={(e) => setCurrentDate(e.target.value)}
               className="ml-3 px-7 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
             />
+            {branches.length > 1 && (
+              <select
+                value={branch}
+                onChange={(e) => setBranch(e.target.value)}
+                className="ml-3 px-4 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
+              >
+                <option value="">All branches</option>
+                {branches.map((b) => (
+                  <option key={b.branchId} value={b.branchId}>
+                    {b.branchName}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           <div className="flex items-center justify-between space-x-3">
             <button
@@ -224,14 +250,14 @@ function SpecialOrder() {
             <OrderTableSkeleton />
           </>
         ) : (
-          <>
+          orders && (
             <OrderTable
               onSelectOrder={setOrder}
               orders={orders}
               fetchMoreOrders={fetchMoreOrders}
               isSpecialOrder={true}
             />
-          </>
+          )
         )}
       </div>
 

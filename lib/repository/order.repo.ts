@@ -2,12 +2,19 @@ import { connectToDB } from "@/lib/db/connection";
 import { Order } from "@/lib/models/index";
 import CustomError from "@/lib/utils/customError";
 import { rollbar } from "../db/logging";
+import { getErrorMessage } from "@/lib/utils/errors";
 
 
 
 export const orderRepository = {
   create: async ({
     orderId,
+    branchId,
+    branchName,
+    orderNumber,
+    status,
+    discount,
+    cashierName,
     groups,
     total,
     subTotal,
@@ -17,42 +24,55 @@ export const orderRepository = {
     isDeleted,
     payments
   }: {
+    branchId?: string;
+    branchName?: string;
+    orderNumber?: number;
+    status?: string;
+    discount?: number;
+    cashierName?: string;
     orderId: string;
-    groups: [
-      [
-        {
-          foodName: string;
-          quantity: number;
-          price: number;
-          foodId: string;
-          amount: number;
-        }
-      ]
-    ];
+    groups: {
+      foodName: string;
+      quantity: number;
+      price: number;
+      foodId: string;
+      amount: number;
+    }[][];
     total: number;
     subTotal: number;
     serviceFee: number;
     specialOrder: boolean;
-    datetime: Date;
+    datetime: Date | string;
     isDeleted: boolean;
-    payments: [
-      {
-        amount: number;
-        paymentMethod: string;
-      }
-    ]
+    payments: { amount: number; paymentMethod: string }[]
   }): Promise<InstanceType<typeof Order> | null> => {
     try {
       await connectToDB();
       const order = await Order.findOneAndUpdate(
-        { orderId },
-        { $set: { groups, total, subTotal, serviceFee, specialOrder, datetime, isDeleted, payments } },
+        { orderId, branchId: branchId ?? 'main' },
+        {
+          $set: {
+            groups,
+            total,
+            subTotal,
+            serviceFee,
+            specialOrder,
+            datetime,
+            isDeleted,
+            payments,
+            branchName: branchName ?? '',
+            orderNumber: orderNumber ?? 0,
+            status: status ?? 'completed',
+            discount: discount ?? 0,
+            cashierName: cashierName ?? ''
+          }
+        },
         { upsert: true, new: true }
       );
       return order;
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         {
           orderId,
           groups,
@@ -62,29 +82,25 @@ export const orderRepository = {
           payments
         },
         { level: 'error' },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       )
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
   bulkInsert: async (
     orders: Array<{
       orderId: string;
-      groups: [
-        [
-          {
-            foodName: string;
-            quantity: number;
-            price: number;
-            foodId: string;
-            amount: number;
-          }
-        ]
-      ];
+      groups: {
+      foodName: string;
+      quantity: number;
+      price: number;
+      foodId: string;
+      amount: number;
+    }[][];
       paymentMethod: string;
       total: number;
-      datetime: Date;
+      datetime: Date | string;
     }>
   ) => {
     try {
@@ -93,11 +109,11 @@ export const orderRepository = {
       return ordersCreated;
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         { level: 'error' },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       )
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -112,7 +128,7 @@ export const orderRepository = {
       });
       return order;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -130,7 +146,7 @@ export const orderRepository = {
       return orders;
     } catch (error) {
       console.log(error);
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -146,7 +162,7 @@ export const orderRepository = {
       return orders;
     } catch (error) {
       console.log(error);
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   },
 
@@ -157,7 +173,7 @@ export const orderRepository = {
       const result = await Order.aggregate(pipeline);
       return result;
     } catch (error) {
-      throw new CustomError(error.message, 500);
+      throw new CustomError(getErrorMessage(error), 500);
     }
   }
 

@@ -3,6 +3,8 @@ import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
 import { orderSchema } from '@/lib/validations/schemas';
 import { rollbar } from '@/lib/db/logging';
+import { validateIngestKey } from '@/lib/service/ingestAuth';
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export async function GET(request: Request) {
   try {
@@ -11,6 +13,7 @@ export async function GET(request: Request) {
     const specialOrder = searchParams.get("isSpecialOrder")
     const search = searchParams.get("search");
     const summary = searchParams.get("summary");
+    const branch = searchParams.get("branch") || undefined;
     const food = searchParams.get("food");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "100");
@@ -34,7 +37,14 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getFoodOrderStats(date, isSpecialOrders);
+      if (!date) {
+        return NextResponse.json(
+          { success: false, message: 'date is required for food stats' },
+          { status: 400 }
+        );
+      }
+
+      const orders = await orderService.getFoodOrderStats(date, isSpecialOrders, branch);
 
       return NextResponse.json(
         {
@@ -60,7 +70,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getAllOrdersByDate(date, page, limit, isSpecialOrders);
+      const orders = await orderService.getAllOrdersByDate(date, page, limit, isSpecialOrders, branch);
 
       return NextResponse.json(
         {
@@ -86,7 +96,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.searchOrders(search, page, limit, isSpecialOrders);
+      const orders = await orderService.searchOrders(search, page, limit, isSpecialOrders, branch);
 
       return NextResponse.json(
         {
@@ -112,7 +122,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await orderService.getOrdersSummary(summary, isSpecialOrders);
+      const orders = await orderService.getOrdersSummary(summary, isSpecialOrders, branch);
 
       return NextResponse.json(
         {
@@ -150,15 +160,16 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     )
   }
 }
 
 export async function POST(request: Request) {
   try {
+    validateIngestKey(request);
     const body = await request.json();
 
     // const result = await orderDetailsSchema.safeParseAsync(body.orders);
@@ -174,7 +185,7 @@ export async function POST(request: Request) {
     //   );
     // }
 
-    await orderService.createBatchOrders(body.orders);
+    await orderService.createBatchOrders(body.orders, body.branch);
 
     return NextResponse.json(
       {
@@ -185,17 +196,17 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     rollbar.log(
-      error,
+      getErrorMessage(error),
       {},
       { level: 'error' },
-      `(Webhook Error): ${error.message}`
+      `(Webhook Error): ${getErrorMessage(error)}`
     )
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     );
   }
 }

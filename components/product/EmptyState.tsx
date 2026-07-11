@@ -4,8 +4,16 @@ import React, { useState } from "react";
 import Image from "next/image";
 import ShoppingBags from "@/public/images/shopping-bags.svg";
 import AddProductModal from "@/components/product/AddProductModal";
+import Category from "@/types/Category";
+import Food from "@/types/Food";
 
-function EmptyState() {
+function EmptyState({
+  onProductAdded,
+  onCategoryAdded,
+}: {
+  onProductAdded: (food: Food) => void;
+  onCategoryAdded: (category: Category) => void;
+}) {
   const [modalOpen, setModalOpen] = useState(false);
 
   return (
@@ -34,6 +42,8 @@ function EmptyState() {
         <AddProductModal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
+          onProductAdded={onProductAdded}
+          onCategoryAdded={onCategoryAdded}
         />
       </div>
     </>

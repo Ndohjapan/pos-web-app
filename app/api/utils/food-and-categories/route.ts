@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server'
 import { foodService } from '@/lib/service/food.service'
 import { rollbar } from '@/lib/db/logging';
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
+import { validateIngestKey } from '@/lib/service/ingestAuth';
 
 export async function POST(request: Request) {
   try {
-
+    validateIngestKey(request);
     const body = await request.json();
 
-    await foodService.bulkCreateFood(body.foods);
+    await foodService.bulkCreateFood(body.foods, body.branch);
 
     return NextResponse.json(
       {
@@ -18,17 +20,17 @@ export async function POST(request: Request) {
   }
   catch (error: unknown) {
     rollbar.log(
-      error,
+      getErrorMessage(error),
       {},
       { level: 'error' },
-      `(Webhook Error): ${error.message}`
+      `(Webhook Error): ${getErrorMessage(error)}`
     )
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 401 }
+      { status: toCustomError(error, 401).code }
     )
   }
 }

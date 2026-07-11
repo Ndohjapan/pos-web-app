@@ -376,9 +376,26 @@ export const apiClient = {
     }
   },
 
+  branches: {
+    list: async () => {
+      const response = await fetch(`${BASE_URL}/branches`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/branches");
+      }
+      return response.json();
+    },
+  },
+
   order: {
-    summary: async (date: string, isSpecialOrder: boolean = false) => {
-      const response = await fetch(`${BASE_URL}/order?summary=${date}&isSpecialOrder=${isSpecialOrder}`, {
+    summary: async (date: string, isSpecialOrder: boolean = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?summary=${date}&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -392,8 +409,8 @@ export const apiClient = {
       return response.json();
     },
 
-    byDate: async (date: string, page: number, limit: number, isSpecialOrder = false) => {
-      const response = await fetch(`${BASE_URL}/order?date=${date}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}`, {
+    byDate: async (date: string, page: number, limit: number, isSpecialOrder = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -407,8 +424,8 @@ export const apiClient = {
       return response.json();
     },
 
-    search: async (query: string, page: number, limit: number, isSpecialOrder = false) => {
-      const response = await fetch(`${BASE_URL}/order?search=${query}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}`, {
+    search: async (query: string, page: number, limit: number, isSpecialOrder = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?search=${query}&page=${page}&limit=${limit}&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -422,8 +439,8 @@ export const apiClient = {
       return response.json();
     },
 
-    foodStats: async (date: string, isSpecialOrder = false) => {
-      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true&isSpecialOrder=${isSpecialOrder}`, {
+    foodStats: async (date: string, isSpecialOrder = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?date=${date}&food=true&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

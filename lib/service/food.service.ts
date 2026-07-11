@@ -2,8 +2,9 @@ import { foodRepository } from "@/lib/repository/food.repo";
 import { categoryRepository } from "@/lib/repository/category.repo";
 import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
-function CleanImmutableFields(updateData: object) {
+function CleanImmutableFields(updateData: Record<string, unknown>) {
   delete updateData.name;
   delete updateData.category;
   delete updateData.image;
@@ -13,10 +14,12 @@ function CleanImmutableFields(updateData: object) {
 export const foodService = {
   createFood: async (foodData: {
     name: string;
+    desktopId?: string;
     category: { name: string; _id: string };
     quantity: number;
     price: number;
     image: string;
+    inStock?: boolean;
   }) => {
     try {
       const nameExists = await foodRepository.findOneByFilter({
@@ -35,12 +38,12 @@ export const foodService = {
         throw new CustomError("Category is invalid", 400);
       }
 
-      foodData.category.name = categoryExists.name;
+      foodData.category.name = String(categoryExists.name);
 
       const food = await foodRepository.create(foodData);
       return food;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -49,7 +52,7 @@ export const foodService = {
       const foods = await foodRepository.findAll();
       return foods;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -68,7 +71,7 @@ export const foodService = {
       return update;
 
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -84,7 +87,7 @@ export const foodService = {
       const food = await foodRepository.deleteOneById(id);
       return food;
     } catch (error) {
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   },
 
@@ -100,21 +103,27 @@ export const foodService = {
     createdAt: string;
     updatedAt: string;
     category: string;
-  }>) => {
+  }>, branch?: { branchId: string; branchName: string }) => {
     try {
       for (const foodData of foodDataArray) {
-        // Upsert category
-        const category = await categoryRepository.create({ name: foodData.category, desktopId: `${foodData.categoryId}` });
+        // Upsert category — scoped to the branch so the restaurant and walk-in
+        // store don't overwrite each other's categories that share a desktop id.
+        const category = await categoryRepository.create({
+          name: foodData.category,
+          desktopId: `${foodData.categoryId}`,
+          branchId: branch?.branchId ?? 'main'
+        });
 
         // Format food data
         const formattedFoodData = {
           desktopId: `${foodData.id}`,
+          branchId: branch?.branchId ?? 'main',
           name: foodData.name,
           price: foodData.price,
           quantity: foodData.quantity,
           inStock: foodData.inStock ? true : false,
           image: foodData.image,
-          isDeleted: foodData.isDeleted,
+          isDeleted: Boolean(foodData.isDeleted),
           category: {
             name: category.name,
             _id: category._id
@@ -128,12 +137,12 @@ export const foodService = {
       }
     } catch (error) {
       rollbar.log(
-        error,
+        getErrorMessage(error),
         { foodDataArray },
         { level: 'error' },
-        `(Webhook Error): ${error.message}`
+        `(Webhook Error): ${getErrorMessage(error)}`
       )
-      throw new CustomError(error.message, error.code || 500);
+      throw toCustomError(error);
     }
   }
 

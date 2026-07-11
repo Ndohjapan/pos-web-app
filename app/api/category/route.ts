@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { categoryService } from '@/lib/service/category.service'
 import { categorySchema } from '@/lib/validations/schemas'
 import { authService } from '@/lib/service/auth.service'
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export async function POST(request: Request) {
   try {
@@ -39,9 +40,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     )
   }
 }
@@ -64,9 +65,9 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message
+        message: getErrorMessage(error)
       },
-      { status: error.code || 500 }
+      { status: toCustomError(error).code }
     )
   }
 }

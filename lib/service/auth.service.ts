@@ -2,6 +2,7 @@ import { adminRepoitory } from "@/lib/repository/admin.repo";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import CustomError from "@/lib/utils/customError";
+import { getErrorMessage } from "@/lib/utils/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET || "";
 
@@ -32,7 +33,7 @@ export const authService = {
         role: admin.role,
       };
     } catch (error) {
-      throw new Error(error.message);
+      throw new Error(getErrorMessage(error));
     }
   },
 
@@ -50,7 +51,7 @@ export const authService = {
 
       return token;
     } catch (error) {
-      throw new Error(error.message);
+      throw new Error(getErrorMessage(error));
     }
   },
 
@@ -69,7 +70,7 @@ export const authService = {
 
       return null;
     } catch (error) {
-      throw new CustomError(error.message, 401);
+      throw new CustomError(getErrorMessage(error), 401);
     }
   },
 };

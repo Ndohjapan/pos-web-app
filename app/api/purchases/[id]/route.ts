@@ -2,16 +2,18 @@ import { NextResponse } from "next/server";
 import { purchasesService } from "@/lib/service/purchases.service";
 import { purchasesUpdateSchema } from "@/lib/validations/schemas";
 import { authService } from "@/lib/service/auth.service";
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 export const PATCH = async (
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
+    const { id } = await params;
     await authService.validateAuthToken(request);
 
     const body = await request.json();
 
-    const result = await purchasesUpdateSchema.safeParseAsync({ ...body, id: params.id });
+    const result = await purchasesUpdateSchema.safeParseAsync({ ...body, id });
 
     if (!result.success) {
       return NextResponse.json(
@@ -24,7 +26,7 @@ export const PATCH = async (
       );
     }
 
-    const update = await purchasesService.updatePurchase(params.id, body);
+    const update = await purchasesService.updatePurchase(id, body);
 
     return NextResponse.json(
       {
@@ -37,21 +39,22 @@ export const PATCH = async (
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: getErrorMessage(error),
       },
-      { status: error.code || 401 }
+      { status: toCustomError(error, 401).code }
     );
   }
 };
 
 export const DELETE = async (
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
+    const { id } = await params;
     await authService.validateAuthToken(request);
 
-    const result = await purchasesUpdateSchema.safeParseAsync({ id: params.id });
+    const result = await purchasesUpdateSchema.safeParseAsync({ id: id });
 
     if (!result.success) {
       return NextResponse.json(
@@ -64,16 +67,16 @@ export const DELETE = async (
       );
     }
 
-    await purchasesService.deletePurchase(params.id);
+    await purchasesService.deletePurchase(id);
 
     return new Response(null, { status: 204 });
   } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message: getErrorMessage(error),
       },
-      { status: error.code || 400 }
+      { status: toCustomError(error, 400).code }
     );
   }
 };

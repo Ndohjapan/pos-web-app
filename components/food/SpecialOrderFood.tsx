@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import FoodTable from "@/components/food/FoodTable";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
+import BranchSelect, { useBranches } from "@/components/BranchSelect";
 
 
 const OrderTableSkeleton = () => (
@@ -32,6 +33,8 @@ function SpecialOrderFood() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDownloading, setIsDownloading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [branch, setBranch] = useState("");
+  const branches = useBranches();
 
 
   useEffect(() => {
@@ -39,7 +42,7 @@ function SpecialOrderFood() {
       try {
         setOrdersLoading(true);
         const response = await apiClient.order.foodStats(
-          currentDate, true
+          currentDate, true, branch
         );
         setFoodStats(response.data);
       } catch (error) {
@@ -50,7 +53,7 @@ function SpecialOrderFood() {
     };
 
     fetchFoodStats();
-  }, [currentDate]);
+  }, [currentDate, branch]);
 
 
   const filteredFoodStat = foodStats.filter(
@@ -83,6 +86,7 @@ function SpecialOrderFood() {
               onChange={(e) => setCurrentDate(e.target.value)}
               className="ml-3 px-7 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
             />
+            <BranchSelect branches={branches} value={branch} onChange={setBranch} />
           </div>
           <div className="flex items-center justify-between space-x-3">
             <button

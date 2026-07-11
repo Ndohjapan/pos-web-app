@@ -1,6 +1,8 @@
 import Image from "next/image";
 
-export default function ProductTable({ foods }) {
+import Food from "@/types/Food";
+
+export default function ProductTable({ foods }: { foods: Food[] }) {
 
   return (
     <>
@@ -43,13 +45,22 @@ export default function ProductTable({ foods }) {
                       <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-6">
                         <div className="flex items-center">
                           <div className="h-10 w-10 flex-shrink-0">
-                            <Image
-                              className="h-10 w-10 rounded-full"
-                              src={food.image}
-                              alt=""
-                              width={100}
-                              height={100}
-                            />
+                            {food.image ? (
+                              <Image
+                                className="h-10 w-10 rounded-full"
+                                src={food.image}
+                                alt=""
+                                width={100}
+                                height={100}
+                              />
+                            ) : (
+                              // No image (e.g. synced without one) — show a neutral
+                              // placeholder instead of an empty <Image src=""> which
+                              // Next.js errors on and re-downloads the page.
+                              <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-400 text-xs font-bold">
+                                {food.name?.charAt(0)?.toUpperCase() ?? "?"}
+                              </div>
+                            )}
                           </div>
                           <div className="ml-4">
                             <p className="font-bold text-secondary">

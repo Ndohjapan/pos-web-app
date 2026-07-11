@@ -6,20 +6,26 @@ import SelectCategoryDropDown from "@/components/product/SelectCategoryDropDown"
 import { apiClient } from "@/lib/api/client";
 import { UploadImage } from "@/lib/utils/uploadImage";
 import Category from "@/types/Category";
+import Food from "@/types/Food";
 
 const AddProductModal = ({
   isOpen,
   onClose,
   onProductAdded,
   onCategoryAdded,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onProductAdded: (food: Food) => void;
+  onCategoryAdded: (category: Category) => void;
 }) => {
   const [productName, setProductName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [category, setCategory] = useState<Category | null>(null);
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [image, setImage] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
@@ -37,8 +43,8 @@ const AddProductModal = ({
     fetchCategories();
   }, []);
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     const maxSize = 0.5 * 1024 * 1024;
 
     if (file && file.size > maxSize) {
@@ -46,10 +52,12 @@ const AddProductModal = ({
       return;
     }
 
-    setImage(file);
     if (file) {
+      setImage(file);
       const reader = new FileReader();
-      reader.onloadend = () => setPreview(reader.result);
+      reader.onloadend = () => {
+        if (typeof reader.result === "string") setPreview(reader.result);
+      };
       reader.readAsDataURL(file);
     }
   };
@@ -63,41 +71,58 @@ const AddProductModal = ({
 
     let image_url = "https://res.cloudinary.com/lcu-feeding/image/upload/v1738939187/amala-oluyole/foods/bpkbfmng2np4nq18tqc7.png"
 
-    if (productName && category && price && quantity) {
-      setIsLoading(true);
-      try {
+    // Tell the user exactly what's missing instead of silently doing nothing.
+    if (!productName.trim()) {
+      toast.error("Enter the food name");
+      return;
+    }
+    if (!category) {
+      toast.error("Select a category");
+      return;
+    }
+    if (!price || parseInt(price) <= 0) {
+      toast.error("Enter a valid price");
+      return;
+    }
+    if (quantity === "" || parseInt(quantity) < 0) {
+      toast.error("Enter a valid quantity");
+      return;
+    }
 
-        if (image) {
-          const response = (await UploadImage(image)) as { secure_url: string };
-          image_url = response.secure_url
-        }
+    setIsLoading(true);
+    try {
 
-        const foodData = {
-          name: productName,
-          category: {
-            name: category.name,
-            _id: category._id,
-          },
-          quantity: parseInt(quantity),
-          price: parseInt(price),
-          image: image_url,
-        };
-
-        const food = await apiClient.food.create(foodData);
-
-        toast.success("Food Item Created");
-        onProductAdded(food.data);
-        setProductName("");
-        setCategory(null);
-        setPrice("");
-        setQuantity("");
-        setImage(null);
-        onClose();
-      } catch (error) {
-        console.error("Error adding food item:", error);
-      } finally {
-        setIsLoading(false);
+      if (image) {
+        const response = (await UploadImage(image)) as { secure_url: string };
+        image_url = response.secure_url
       }
+
+      const foodData = {
+        name: productName.trim(),
+        category: {
+          name: category.name,
+          _id: category._id,
+        },
+        quantity: parseInt(quantity),
+        price: parseInt(price),
+        image: image_url,
+      };
+
+      const food = await apiClient.food.create(foodData);
+
+      toast.success("Food Item Created");
+      onProductAdded(food.data);
+      setProductName("");
+      setCategory(null);
+      setPrice("");
+      setQuantity("");
+      setImage(null);
+      onClose();
+    } catch (error) {
+      console.error("Error adding food item:", error);
+      toast.error(error instanceof Error ? error.message : "Could not add food item");
+    } finally {
+      setIsLoading(false);
     }
   };
 

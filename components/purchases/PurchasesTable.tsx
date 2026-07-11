@@ -8,7 +8,7 @@ import { PurchasesData } from "@/types/Purchases";
 const PAYMENT_METHODS = ["Cash", "Transfer", "Card", "Others"];
 
 export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePurchase }: { purchases: PurchasesData[], onDeletePurchase: (expenseId: string) => void, onUpdatePurchase: (updatedPurchase: PurchasesData) => void }) {
-  const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<PurchasesData>>>({});
+  const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<PurchasesData> & { isModified?: boolean }>>({});
   const [isUpdating, setIsUpdating] = useState<Record<string, boolean>>({});
 
   const handleChange = (purchaseId: string, field: keyof PurchasesData, value: any) => {
@@ -42,7 +42,7 @@ export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePu
             key !== "isModified" &&
             originalPurchase &&
             key in originalPurchase &&
-            updatedRow[key] !== originalPurchase[key as keyof PurchasesData])
+            updatedRow[key as keyof PurchasesData] !== originalPurchase[key as keyof PurchasesData])
       ) {
         const { [purchaseId]: _, ...rest } = prev;
         return rest;

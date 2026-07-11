@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { orderService } from '@/lib/service/order.service';
 import { rollbar } from '@/lib/db/logging';
+import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
 export async function GET(request: Request) {
   try {
@@ -55,14 +56,14 @@ export async function GET(request: Request) {
 
   } catch (error) {
     rollbar.log(
-      error,
+      getErrorMessage(error),
       {},
       { level: 'error' },
-      `(Webhook Error): ${error.message}`
+      `(Webhook Error): ${getErrorMessage(error)}`
     )
     return NextResponse.json(
-      { success: false, message: error.message },
-      { status: error.code || 500 }
+      { success: false, message: getErrorMessage(error) },
+      { status: toCustomError(error).code }
     );
   }
 }

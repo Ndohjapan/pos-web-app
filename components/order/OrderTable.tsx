@@ -1,7 +1,19 @@
 import { AiFillCaretDown, AiFillCaretRight } from "react-icons/ai";
 import { useState } from "react";
 
-export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders, isSpecialOrder = false }: { onSelectOrder: (order: any) => void, orders: any, fetchMoreOrders: (page: number) => void, isSpecialOrder: boolean }) {
+import { CloudOrder, PaginatedDocs } from "@/types/Order";
+
+export default function OrderTable({
+  onSelectOrder,
+  orders,
+  fetchMoreOrders,
+  isSpecialOrder = false
+}: {
+  onSelectOrder: (order: CloudOrder | null) => void
+  orders: PaginatedDocs<CloudOrder>
+  fetchMoreOrders: (page: number) => void
+  isSpecialOrder?: boolean
+}) {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const handleOrderClick = (order: any) => {
@@ -72,7 +84,7 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders, isS
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 bg-white py-4">
-                  {orders.docs.map((order) => (
+                  {orders.docs.map((order: CloudOrder) => (
                     <tr
                       key={order._id}
                       onClick={() => handleOrderClick(order)}
@@ -135,7 +147,7 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders, isS
       </div>
       <div className="flex justify-center mt-4 gap-2">
         <button
-          onClick={() => { fetchMoreOrders(orders.prevPage) }}
+          onClick={() => { if (orders.prevPage != null) fetchMoreOrders(orders.prevPage) }}
           disabled={!orders.hasPrevPage}
           className="px-4 py-2 border rounded-md disabled:bg-gray-100"
         >
@@ -145,7 +157,7 @@ export default function OrderTable({ onSelectOrder, orders, fetchMoreOrders, isS
           Page {orders.page} of {orders.totalPages}
         </span>
         <button
-          onClick={() => { fetchMoreOrders(orders.nextPage) }}
+          onClick={() => { if (orders.nextPage != null) fetchMoreOrders(orders.nextPage) }}
           disabled={!orders.hasNextPage}
           className="px-4 py-2 border rounded-md disabled:bg-gray-100"
         >
