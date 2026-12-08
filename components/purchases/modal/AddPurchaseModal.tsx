@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IoIosAdd } from 'react-icons/io';
 import { RiDeleteBin6Line } from 'react-icons/ri';
 import { AiFillCaretDown, AiFillCaretRight } from "react-icons/ai";
 import { PurchaseEntry, PurchasesData } from '@/types/Purchases';
 import toast from 'react-hot-toast';
 import { apiClient } from '@/lib/api/client';
+import { Branch } from '@/components/BranchSelect';
 
 const PAYMENT_METHODS = ['Cash', 'Transfer', 'Card', 'Others'];
 
@@ -12,21 +13,34 @@ interface AddPurchaseModalProps {
   isOpen: boolean;
   onClose: () => void;
   onPurchasesAdded: (purchases: PurchasesData[]) => void;
+  branches: Branch[];
+  /** Store pre-selected for new entries (the store currently being viewed, if any). */
+  defaultBranchId: string;
 }
 
-const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, onPurchasesAdded }) => {
-  const [purchases, setPurchases] = useState<PurchaseEntry[]>([
-    {
-      name: '',
-      quantity: 0,
-      unitPrice: 0,
-      totalAmount: 0,
-      dateCreated: new Date().toISOString().slice(0, 16),
-      paymentMethod: 'Cash'
-    }
-  ]);
+const blankPurchase = (branchId: string): PurchaseEntry => ({
+  name: '',
+  quantity: 0,
+  unitPrice: 0,
+  totalAmount: 0,
+  branchId,
+  dateCreated: new Date().toISOString().slice(0, 16),
+  paymentMethod: 'Cash'
+});
+
+const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, onPurchasesAdded, branches, defaultBranchId }) => {
+  const [purchases, setPurchases] = useState<PurchaseEntry[]>([blankPurchase(defaultBranchId)]);
   const [openPurchases, setOpenPurchases] = useState<Set<number>>(new Set([0]));
   const [isLoading, setIsLoading] = useState(false)
+
+  // Start every opening with a fresh entry for the store being viewed.
+  useEffect(() => {
+    if (isOpen) {
+      setPurchases([blankPurchase(defaultBranchId)]);
+      setOpenPurchases(new Set([0]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
 
   const togglePurchase = (index: number) => {
@@ -72,14 +86,9 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
 
   const addNewPurchase = () => {
     const newIndex = purchases.length;
-    setPurchases([...purchases, {
-      name: '',
-      quantity: 0,
-      unitPrice: 0,
-      totalAmount: 0,
-      dateCreated: new Date().toISOString().slice(0, 16),
-      paymentMethod: 'Cash'
-    }]);
+    // Carry over the previous entry's store — a batch is usually for one store.
+    const lastBranchId = purchases[purchases.length - 1]?.branchId ?? defaultBranchId;
+    setPurchases([...purchases, blankPurchase(lastBranchId)]);
     setOpenPurchases(prev => new Set(prev).add(newIndex));
   };
 
@@ -102,12 +111,13 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
       purchase.quantity >= 0 &&
       purchase.unitPrice >= 0 &&
       purchase.totalAmount >= 0 &&
+      purchase.branchId &&
       purchase.paymentMethod &&
       purchase.dateCreated
     );
 
     if (!isValid) {
-      toast.error('Please fill in all required fields (Name, Quantity, Unit Price, Total Amount, Payment Method, and Date)');
+      toast.error('Please fill in all required fields (Name, Quantity, Unit Price, Total Amount, Store, Payment Method, and Date)');
       return;
     }
 
@@ -118,14 +128,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
         purchases
       );
 
-      setPurchases([{
-        name: '',
-        quantity: 0,
-        unitPrice: 0,
-        totalAmount: 0,
-        dateCreated: new Date().toISOString().slice(0, 16),
-        paymentMethod: 'Cash'
-      }]);
+      setPurchases([blankPurchase(defaultBranchId)]);
       onPurchasesAdded(response.data);
       onClose();
     } catch (error) {
@@ -193,6 +196,20 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
                         ))}
                       </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Store</label>
+                    <select
+                      value={purchase.branchId}
+                      onChange={(e) => updatePurchase(index, 'branchId', e.target.value)}
+                      className="w-full p-2 border rounded-md"
+                    >
+                      <option value="" disabled>Select store</option>
+                      {branches.map((branch) => (
+                        <option key={branch.branchId} value={branch.branchId}>{branch.branchName}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -264,14 +281,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({ isOpen, onClose, on
           <div className="flex justify-end gap-3">
             <button
               onClick={() => {
-                setPurchases([{
-                  name: '',
-                  quantity: 0,
-                  unitPrice: 0,
-                  totalAmount: 0,
-                  dateCreated: new Date().toISOString().slice(0, 16),
-                  paymentMethod: 'Cash'
-                }])
+                setPurchases([blankPurchase(defaultBranchId)])
                 onClose();
               }}
               className="px-4 py-2 text-gray-600 hover:text-gray-700 border rounded-md"

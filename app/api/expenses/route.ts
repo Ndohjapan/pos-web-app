@@ -51,6 +51,7 @@ export async function GET(request: Request) {
     const date = searchParams.get("date");
     const search = searchParams.get("search");
     const summary = searchParams.get("summary");
+    const branch = searchParams.get("branch") || undefined;
 
     await authService.validateAuthToken(request);
 
@@ -70,7 +71,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const expenses = await expensesService.getExpensesSummary(summary);
+      const expenses = await expensesService.getExpensesSummary(summary, branch);
 
       return NextResponse.json(
         {
@@ -96,7 +97,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const orders = await expensesService.getAllExpensesByDate(date);
+      const orders = await expensesService.getAllExpensesByDate(date, branch);
 
       return NextResponse.json(
         {
@@ -122,7 +123,7 @@ export async function GET(request: Request) {
         );
       }
 
-      const expenses = await expensesService.searchExpenses(search);
+      const expenses = await expensesService.searchExpenses(search, branch);
 
       return NextResponse.json(
         {
@@ -134,7 +135,7 @@ export async function GET(request: Request) {
     }
 
     const defaultDate = new Date().toISOString().slice(0, 16);
-    const expenses = await expensesService.getAllExpensesByDate(defaultDate);
+    const expenses = await expensesService.getAllExpensesByDate(defaultDate, branch);
 
     return NextResponse.json(
       {

@@ -8,6 +8,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
+    const branch = searchParams.get("branch") || undefined;
 
     if (!startDate || !endDate) {
       return NextResponse.json(
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const csvContent = await expensesService.generateExpensesCsv(startDate, endDate);
+    const csvContent = await expensesService.generateExpensesCsv(startDate, endDate, branch);
 
     return new NextResponse(csvContent, {
       headers: {

@@ -13,6 +13,16 @@ const expenseSchema = new mongoose.Schema(
     description: {
       type: String,
     },
+    // Which store this expense is for (a CANONICAL_BRANCHES id).
+    branchId: {
+      type: String,
+      default: 'restaurant',
+      index: true,
+    },
+    branchName: {
+      type: String,
+      default: 'Restaurant',
+    },
     paymentMethod: {
       type: String,
       required: true,

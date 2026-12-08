@@ -1,27 +1,51 @@
 'use client'
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IoIosAdd } from "react-icons/io";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { AiFillCaretDown, AiFillCaretRight } from "react-icons/ai";
 import { apiClient } from "@/lib/api/client";
 import toast from "react-hot-toast";
 import { ExpenseEntry, ExpensesData } from "@/types/Expenses";
+import { Branch } from "@/components/BranchSelect";
 
 
 const PAYMENT_METHODS = ["Cash", "Transfer", "Card", "Others"];
 
-const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolean, onClose: () => void, onExpensesAdded: (expenses: ExpensesData[]) => void }) => {
-  const [expenses, setExpenses] = useState<ExpenseEntry[]>([
-    {
-      name: "",
-      amount: 0,
-      description: "",
-      paymentMethod: "Cash",
-      dateCreated: new Date().toISOString().slice(0, 16),
-    },
-  ]);
+const blankExpense = (branchId: string): ExpenseEntry => ({
+  name: "",
+  amount: 0,
+  description: "",
+  branchId,
+  paymentMethod: "Cash",
+  dateCreated: new Date().toISOString().slice(0, 16),
+});
+
+const AddExpensesModal = ({
+  isOpen,
+  onClose,
+  onExpensesAdded,
+  branches,
+  defaultBranchId,
+}: {
+  isOpen: boolean,
+  onClose: () => void,
+  onExpensesAdded: (expenses: ExpensesData[]) => void,
+  branches: Branch[],
+  /** Store pre-selected for new entries (the store currently being viewed, if any). */
+  defaultBranchId: string,
+}) => {
+  const [expenses, setExpenses] = useState<ExpenseEntry[]>([blankExpense(defaultBranchId)]);
   const [openExpenses, setOpenExpenses] = useState<Set<number>>(new Set([0]));
   const [isLoading, setIsLoading] = useState(false)
+
+  // Start every opening with a fresh entry for the store being viewed.
+  useEffect(() => {
+    if (isOpen) {
+      setExpenses([blankExpense(defaultBranchId)]);
+      setOpenExpenses(new Set([0]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
 
   const toggleExpense = (index: number) => {
@@ -40,12 +64,13 @@ const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolea
     const isValid = expenses.every(expense =>
       expense.name.trim() !== '' &&
       expense.amount >= 0 &&
+      expense.branchId &&
       expense.paymentMethod &&
       expense.dateCreated
     );
 
     if (!isValid) {
-      toast.error('Please fill in all required fields (Name, Amount, Payment Method, and Date)');
+      toast.error('Please fill in all required fields (Name, Amount, Store, Payment Method, and Date)');
       return;
     }
 
@@ -55,15 +80,7 @@ const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolea
       const response = await apiClient.expenses.create(
         expenses
       );
-      setExpenses([
-        {
-          name: "",
-          amount: 0,
-          description: "",
-          paymentMethod: "Cash",
-          dateCreated: new Date().toISOString().slice(0, 16),
-        },
-      ]);
+      setExpenses([blankExpense(defaultBranchId)]);
       onExpensesAdded(response.data);
       onClose();
     } catch (error) {
@@ -75,13 +92,9 @@ const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolea
 
   const addNewExpense = () => {
     const newIndex = expenses.length;
-    setExpenses([
-      ...expenses,
-      {
-        name: "", amount: 0, description: "", paymentMethod: "Cash",
-        dateCreated: new Date().toISOString().slice(0, 16),
-      },
-    ]);
+    // Carry over the previous entry's store — a batch is usually for one store.
+    const lastBranchId = expenses[expenses.length - 1]?.branchId ?? defaultBranchId;
+    setExpenses([...expenses, blankExpense(lastBranchId)]);
     setOpenExpenses((prev) => new Set(prev).add(newIndex));
   };
 
@@ -188,6 +201,20 @@ const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolea
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Store</label>
+                      <select
+                        value={expense.branchId}
+                        onChange={(e) => updateExpense(index, 'branchId', e.target.value)}
+                        className="w-full p-2 border rounded-md"
+                      >
+                        <option value="" disabled>Select store</option>
+                        {branches.map((branch) => (
+                          <option key={branch.branchId} value={branch.branchId}>{branch.branchName}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
                       <select
                         value={expense.paymentMethod}
@@ -199,16 +226,16 @@ const AddExpensesModal = ({ isOpen, onClose, onExpensesAdded }: { isOpen: boolea
                         ))}
                       </select>
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Date Created</label>
-                      <input
-                        type="datetime-local"
-                        value={expense.dateCreated}
-                        onChange={(e) => updateExpense(index, 'dateCreated', e.target.value)}
-                        className="w-full p-2 border rounded-md"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Date Created</label>
+                    <input
+                      type="datetime-local"
+                      value={expense.dateCreated}
+                      onChange={(e) => updateExpense(index, 'dateCreated', e.target.value)}
+                      className="w-full p-2 border rounded-md"
+                    />
                   </div>
                 </div>
               </div>

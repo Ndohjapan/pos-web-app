@@ -19,6 +19,16 @@ const purchaseSchema = new mongoose.Schema(
       required: true,
     },
     notes: String,
+    // Which store this purchase is for (a CANONICAL_BRANCHES id).
+    branchId: {
+      type: String,
+      default: 'restaurant',
+      index: true,
+    },
+    branchName: {
+      type: String,
+      default: 'Restaurant',
+    },
     paymentMethod: {
       type: String,
       required: true,

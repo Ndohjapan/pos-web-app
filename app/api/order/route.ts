@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
-import { orderSchema } from '@/lib/validations/schemas';
+import { orderSchema, orderTotalsPeriodSchema } from '@/lib/validations/schemas';
 import { rollbar } from '@/lib/db/logging';
 import { validateIngestKey } from '@/lib/service/ingestAuth';
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
@@ -15,12 +15,33 @@ export async function GET(request: Request) {
     const summary = searchParams.get("summary");
     const branch = searchParams.get("branch") || undefined;
     const food = searchParams.get("food");
+    const totals = searchParams.get("totals");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "100");
 
     const isSpecialOrders = !specialOrder ? false : Boolean(specialOrder) ? specialOrder == "true" ? true : false : false;
 
     await authService.validateAuthToken(request);
+
+    // Sales total for all time ("all") or a month ("YYYY-MM")
+    if (totals) {
+      const result = await orderTotalsPeriodSchema.safeParseAsync(totals);
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const data = await orderService.getOrdersTotals(totals, isSpecialOrders, branch);
+
+      return NextResponse.json({ success: true, data }, { status: 200 })
+    }
 
     // get all food analytics by date
     if (food) {

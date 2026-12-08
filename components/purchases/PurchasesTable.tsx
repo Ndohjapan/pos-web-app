@@ -4,10 +4,11 @@ import { HiTrash } from "react-icons/hi2";
 import { useState } from "react";
 import { apiClient } from "@/lib/api/client";
 import { PurchasesData } from "@/types/Purchases";
+import { Branch } from "@/components/BranchSelect";
 
 const PAYMENT_METHODS = ["Cash", "Transfer", "Card", "Others"];
 
-export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePurchase }: { purchases: PurchasesData[], onDeletePurchase: (expenseId: string) => void, onUpdatePurchase: (updatedPurchase: PurchasesData) => void }) {
+export default function PurchasesTable({ purchases, branches, onDeletePurchase, onUpdatePurchase }: { purchases: PurchasesData[], branches: Branch[], onDeletePurchase: (expenseId: string) => void, onUpdatePurchase: (updatedPurchase: PurchasesData) => void }) {
   const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<PurchasesData> & { isModified?: boolean }>>({});
   const [isUpdating, setIsUpdating] = useState<Record<string, boolean>>({});
 
@@ -32,6 +33,7 @@ export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePu
         (field === "totalAmount" && Number(value) === originalPurchase?.totalAmount) ||
         (field === "dateCreated" && value === originalPurchase?.dateCreated) ||
         (field === "name" && value === originalPurchase?.name) ||
+        (field === "branchId" && value === originalPurchase?.branchId) ||
         (field === "paymentMethod" && value === originalPurchase?.paymentMethod);
 
       if (
@@ -123,6 +125,12 @@ export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePu
                       scope="col"
                       className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                     >
+                      Store
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                    >
                       Quantity
                     </th>
                     <th
@@ -167,6 +175,18 @@ export default function PurchasesTable({ purchases, onDeletePurchase, onUpdatePu
                           value={modifiedRows[purchase._id]?.name ?? purchase.name}
                           onChange={(e) => handleChange(purchase._id, "name", e.target.value)}
                         />
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        <select
+                          value={modifiedRows[purchase._id]?.branchId ?? purchase.branchId ?? ""}
+                          onChange={(e) => handleChange(purchase._id, "branchId", e.target.value)}
+                          className="w-32 p-1 border rounded"
+                        >
+                          <option value="" disabled>Select store</option>
+                          {branches.map((branch) => (
+                            <option key={branch.branchId} value={branch.branchId}>{branch.branchName}</option>
+                          ))}
+                        </select>
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         <input

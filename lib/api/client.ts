@@ -3,6 +3,10 @@ import toast from "react-hot-toast";
 
 const BASE_URL = "/api";
 
+// Optional store filter appended to list/summary/search/report URLs.
+const branchQuery = (branch: string) =>
+  branch ? `&branch=${encodeURIComponent(branch)}` : "";
+
 const handleApiError = async (response: Response, api: string) => {
   if (response.status === 401 && api !== "/auth") {
     window.location.href = "/login";
@@ -153,6 +157,7 @@ export const apiClient = {
       name: string;
       amount: number;
       description?: string;
+      branchId: string;
       paymentMethod: 'Cash' | 'Transfer' | 'Card' | 'Other';
       dateCreated: string;
     }>) => {
@@ -171,8 +176,8 @@ export const apiClient = {
       return response.json();
     },
 
-    byDate: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/expenses?date=${date}`, {
+    byDate: async (date: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/expenses?date=${date}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -186,8 +191,8 @@ export const apiClient = {
       return response.json();
     },
 
-    summary: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/expenses?summary=${date}`, {
+    summary: async (date: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/expenses?summary=${date}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -201,8 +206,8 @@ export const apiClient = {
       return response.json();
     },
 
-    search: async (query: string) => {
-      const response = await fetch(`${BASE_URL}/expenses?search=${query}`, {
+    search: async (query: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/expenses?search=${encodeURIComponent(query)}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -220,6 +225,7 @@ export const apiClient = {
       name: string;
       amount: number;
       description: string;
+      branchId: string;
       paymentMethod: 'Cash' | 'Transfer' | 'Card' | 'Other';
       dateCreated: string
     }) => {
@@ -252,9 +258,9 @@ export const apiClient = {
       }
       return response;
     },
-    downloadReport: async (startDate: string, endDate: string) => {
+    downloadReport: async (startDate: string, endDate: string, branch: string = "") => {
       const response = await fetch(
-        `/api/expenses/download?startDate=${startDate}&endDate=${endDate}`
+        `/api/expenses/download?startDate=${startDate}&endDate=${endDate}${branchQuery(branch)}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -285,8 +291,8 @@ export const apiClient = {
       return response.json();
     },
 
-    byDate: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/purchases?date=${date}`, {
+    byDate: async (date: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/purchases?date=${date}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -300,8 +306,8 @@ export const apiClient = {
       return response.json();
     },
 
-    summary: async (date: string) => {
-      const response = await fetch(`${BASE_URL}/purchases?summary=${date}`, {
+    summary: async (date: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/purchases?summary=${date}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -315,8 +321,8 @@ export const apiClient = {
       return response.json();
     },
 
-    search: async (query: string) => {
-      const response = await fetch(`${BASE_URL}/purchases?search=${query}`, {
+    search: async (query: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/purchases?search=${encodeURIComponent(query)}${branchQuery(branch)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -360,9 +366,9 @@ export const apiClient = {
       }
       return response;
     },
-    downloadReport: async (startDate: string, endDate: string) => {
+    downloadReport: async (startDate: string, endDate: string, branch: string = "") => {
       const response = await fetch(
-        `/api/purchases/download?startDate=${startDate}&endDate=${endDate}`
+        `/api/purchases/download?startDate=${startDate}&endDate=${endDate}${branchQuery(branch)}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -377,6 +383,19 @@ export const apiClient = {
   },
 
   branches: {
+    // The business's full store list (not just stores that already have orders).
+    available: async () => {
+      const response = await fetch(`${BASE_URL}/branches/available`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/branches");
+      }
+      return response.json();
+    },
+
     list: async () => {
       const response = await fetch(`${BASE_URL}/branches`, {
         method: "GET",
@@ -394,6 +413,22 @@ export const apiClient = {
   },
 
   order: {
+    // Sales total for all time (period "all") or a month (period "YYYY-MM").
+    totals: async (period: string, isSpecialOrder: boolean = false, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/order?totals=${period}&isSpecialOrder=${isSpecialOrder}${branchQuery(branch)}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/order");
+      }
+      return response.json();
+    },
+
     summary: async (date: string, isSpecialOrder: boolean = false, branch: string = "") => {
       const response = await fetch(`${BASE_URL}/order?summary=${date}&isSpecialOrder=${isSpecialOrder}${branch ? `&branch=${encodeURIComponent(branch)}` : ""}`, {
         method: "GET",
