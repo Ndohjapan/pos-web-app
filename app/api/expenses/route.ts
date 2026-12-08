@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { expensesService } from '@/lib/service/expenses.service'
-import { expensesSchema, expensesGetSchema } from '@/lib/validations/schemas'
+import { expensesSchema, expensesGetSchema, totalsPeriodSchema } from '@/lib/validations/schemas'
 import { authService } from '@/lib/service/auth.service'
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 
@@ -52,9 +52,30 @@ export async function GET(request: Request) {
     const search = searchParams.get("search");
     const summary = searchParams.get("summary");
     const branch = searchParams.get("branch") || undefined;
+    const totals = searchParams.get("totals");
 
     await authService.validateAuthToken(request);
 
+
+    // Total for all time ("all") or a month ("YYYY-MM")
+    if (totals) {
+      const result = await totalsPeriodSchema.safeParseAsync(totals);
+
+      if (!result.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Validation failed',
+            errors: result.error.errors
+          },
+          { status: 400 }
+        );
+      }
+
+      const data = await expensesService.getExpensesTotals(totals, branch);
+
+      return NextResponse.json({ success: true, data }, { status: 200 })
+    }
 
     // Get order summary by date
     if (summary) {

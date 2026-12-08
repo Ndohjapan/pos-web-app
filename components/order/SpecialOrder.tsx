@@ -5,6 +5,9 @@ import React, { useEffect, useState } from "react";
 import { FiPackage } from "react-icons/fi";
 import OrderTable from "@/components/order/OrderTable";
 import OrderDetails from "./OrderDetails";
+import OrderDetailsDrawer from "./OrderDetailsDrawer";
+import PeriodTotals from "@/components/PeriodTotals";
+import { formatDayLabel } from "@/lib/utils/period";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
@@ -24,11 +27,11 @@ const cards = [
 ];
 
 const OrderSkeleton = () => (
-  <div className="w-full mt-5 flex space-x-3">
+  <div className="grid grid-cols-2 gap-3">
     {[...Array(2)].map((_, index) => (
       <div
         key={index}
-        className="bg-gray-200 animate-pulse rounded-md p-3 min-w-[48%] md:min-w-[20%] h-20"
+        className="bg-gray-200 animate-pulse rounded-md p-3 h-20"
       ></div>
     ))}
   </div>
@@ -134,6 +137,10 @@ function SpecialOrder() {
     }
   };
 
+  const branchLabel =
+    branches.find((b) => b.branchId === branch)?.branchName ?? "All branches";
+  const dayLabel = formatDayLabel(currentDate);
+
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
       console.log("Downloading report...");
@@ -148,9 +155,9 @@ function SpecialOrder() {
   };
 
   return (
-    <div className="md:grid md:grid-cols-12 w-full 2xl:max-w-[1500px] py-1 px-8  mt-7">
-      {/* Orders Table Section (70%) */}
-      <div className="md:col-span-9 pr-4">
+    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 mt-7">
+      {/* Orders Table Section */}
+      <div className="pr-4">
         <div className="sm:flex md:items-center md:justify-between flex-col space-y-2 md:space-y-0 md:flex-row">
           <div className="flex">
             <h1 className="text-xl font-bold text-secondary">Orders: </h1>
@@ -192,15 +199,20 @@ function SpecialOrder() {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        {summaryLoading ? (
-          <>
-            <OrderSkeleton />{" "}
-          </>
-        ) : (
-          <>
-            <div className="w-full mt-5 flex space-x-3">
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+        {/* Sales overview: all-time / this month / any month */}
+        <PeriodTotals kind="specialOrders" branch={branch} branchLabel={branchLabel} />
+
+        {/* Selected day */}
+        <section className="mt-5">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">
+            Selected day
+            <span className="font-normal text-secondary"> · {dayLabel}</span>
+          </h2>
+          {summaryLoading ? (
+            <OrderSkeleton />
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[0].title}</h3>
                   {cards[0].icon}
@@ -209,7 +221,7 @@ function SpecialOrder() {
                   {summary ? summary.totalOrders : 0}
                 </h1>
               </div>
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[1].title}</h3>
                   {cards[1].icon}
@@ -219,8 +231,8 @@ function SpecialOrder() {
                 </h1>
               </div>
             </div>
-          </>
-        )}
+          )}
+        </section>
 
         {/* Search Bar */}
         <div className="grid grid-cols-12 gap-2 w-full mt-5">
@@ -261,26 +273,10 @@ function SpecialOrder() {
         )}
       </div>
 
-      {/* Order Details Section (30%) */}
-      <div className="hidden md:block md:col-span-3 bg-white border-l border-[#DCDCDC]  pl-4">
-        {order ? (
-          <>
-            <OrderDetails order={order} />
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-bold text-secondary mb-4 border-b border-[7474746B]">
-              Order Details
-            </h2>
-            <div className="h-full flex flex-col items-center justify-center">
-              <p className="text-sm text-gray-600">
-                Select an order to see the details here
-              </p>
-            </div>
-          </>
-        )}
-      </div>
+      {/* Desktop: details slide in from the left when an order is clicked */}
+      <OrderDetailsDrawer order={order} onClose={() => setOrder(null)} />
 
+      {/* Mobile: details bottom sheet */}
       <div className="md:hidden">
         {order && (
           <motion.div

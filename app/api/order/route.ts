@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { orderService } from '@/lib/service/order.service'
 import { authService } from '@/lib/service/auth.service'
-import { orderSchema, orderTotalsPeriodSchema } from '@/lib/validations/schemas';
+import { orderSchema, totalsPeriodSchema } from '@/lib/validations/schemas';
 import { rollbar } from '@/lib/db/logging';
 import { validateIngestKey } from '@/lib/service/ingestAuth';
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 
     // Sales total for all time ("all") or a month ("YYYY-MM")
     if (totals) {
-      const result = await orderTotalsPeriodSchema.safeParseAsync(totals);
+      const result = await totalsPeriodSchema.safeParseAsync(totals);
 
       if (!result.success) {
         return NextResponse.json(

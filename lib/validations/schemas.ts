@@ -52,7 +52,7 @@ export const orderSchema = z.object({
 });
 
 // "all" for the all-time total, or a month as YYYY-MM.
-export const orderTotalsPeriodSchema = z
+export const totalsPeriodSchema = z
   .string()
   .regex(/^(all|\d{4}-(0[1-9]|1[0-2]))$/, "Use 'all' or a month as YYYY-MM");
 
