@@ -7,10 +7,10 @@ import OrderDetails from "./OrderDetails";
 import { CloudOrder } from "@/types/Order";
 
 /**
- * Desktop-only order details. Slides out from the left, from behind the nav
- * sidebar (w-72, hence `left-72`), over a dimmed backdrop. Click the backdrop,
- * the close button or press Escape to dismiss. Phones use the bottom sheet in
- * the page instead.
+ * Desktop-only order details. Slides in from the right edge over a dimmed
+ * backdrop (the nav sidebar stays above it). Click the backdrop, the close
+ * button or press Escape to dismiss. Phones use the bottom sheet in the page
+ * instead.
  */
 export default function OrderDetailsDrawer({
   order,
@@ -33,7 +33,7 @@ export default function OrderDetailsDrawer({
       {order && (
         <motion.div
           key="order-drawer-backdrop"
-          className="hidden md:block fixed inset-y-0 left-72 right-0 z-20 bg-black/30"
+          className="hidden md:block fixed inset-0 z-20 bg-black/30"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -46,10 +46,10 @@ export default function OrderDetailsDrawer({
           key="order-drawer"
           role="dialog"
           aria-label="Order details"
-          className="hidden md:flex flex-col fixed inset-y-0 left-72 z-30 w-[26rem] max-w-[calc(100vw-18rem)] bg-white shadow-2xl border-r border-[#DCDCDC]"
-          initial={{ x: "-100%" }}
+          className="hidden md:flex flex-col fixed inset-y-0 right-0 z-30 w-[26rem] max-w-full bg-white shadow-2xl border-l border-[#DCDCDC]"
+          initial={{ x: "100%" }}
           animate={{ x: 0 }}
-          exit={{ x: "-100%" }}
+          exit={{ x: "100%" }}
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-[#DCDCDC]">
