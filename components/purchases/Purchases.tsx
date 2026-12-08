@@ -8,6 +8,7 @@ import DownloadReportModal from "../DownloadReportModal";
 import AddPurchasesModal from "./modal/AddPurchaseModal";
 import PurchasesTable from "./PurchasesTable";
 import { PurchasesData } from "@/types/Purchases";
+import BranchSelect, { useAvailableBranches } from "@/components/BranchSelect";
 
 const cards = [
   {
@@ -55,12 +56,15 @@ function Expenses() {
     new Date().toISOString().split("T")[0]
   );
   const [searchTerm, setSearchTerm] = useState("");
+  // "" means all stores
+  const [branch, setBranch] = useState("");
+  const branches = useAvailableBranches();
 
   useEffect(() => {
     const fetchPurchases = async () => {
       try {
         setOrdersLoading(true);
-        const response = await apiClient.purchases.byDate(currentDate);
+        const response = await apiClient.purchases.byDate(currentDate, branch);
         setPurchases(response.data);
       } catch (error) {
         console.error("Error fetching purchases:", error);
@@ -70,13 +74,13 @@ function Expenses() {
     };
 
     fetchPurchases();
-  }, [currentDate]);
+  }, [currentDate, branch]);
 
   useEffect(() => {
     const fetchPurchasesSummary = async () => {
       try {
         setSummaryLoading(true);
-        const response = await apiClient.purchases.summary(currentDate);
+        const response = await apiClient.purchases.summary(currentDate, branch);
         setSummary(response.data);
       } catch (error) {
         console.error("Error fetching purchases:", error);
@@ -86,11 +90,11 @@ function Expenses() {
     };
 
     fetchPurchasesSummary();
-  }, [currentDate]);
+  }, [currentDate, branch]);
 
   const fetchPurchases = async () => {
     try {
-      const response = await apiClient.purchases.byDate(currentDate);
+      const response = await apiClient.purchases.byDate(currentDate, branch);
       setPurchases(response.data);
     } catch (error) {
       console.error("Error fetching more orders:", error);
@@ -100,7 +104,7 @@ function Expenses() {
   const fetchPurchasesSummary = async () => {
     try {
       setSummaryLoading(true);
-      const response = await apiClient.purchases.summary(currentDate);
+      const response = await apiClient.purchases.summary(currentDate, branch);
       setSummary(response.data);
     } catch (error) {
       console.error("Error fetching purchases:", error);
@@ -115,7 +119,7 @@ function Expenses() {
         fetchPurchases();
         return;
       }
-      const response = await apiClient.purchases.search(query.trim());
+      const response = await apiClient.purchases.search(query.trim(), branch);
       setPurchases(response.data);
     } catch (error) {
       console.error("Error searching for orders:", error);
@@ -125,7 +129,7 @@ function Expenses() {
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
       setIsDownloading(true);
-      await apiClient.purchases.downloadReport(startDate, endDate);
+      await apiClient.purchases.downloadReport(startDate, endDate, branch);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {
@@ -133,8 +137,10 @@ function Expenses() {
     }
   };
 
-  const handlePurchasesAdded = (newPurchases: PurchasesData[]) => {
-    setPurchases((prevPurchases) => [...newPurchases, ...prevPurchases]);
+  // Refetch rather than prepend: the new purchases may belong to another store
+  // (or date) than the list currently on screen.
+  const handlePurchasesAdded = () => {
+    fetchPurchases()
     fetchPurchasesSummary()
   };
 
@@ -147,10 +153,14 @@ function Expenses() {
 
   const handlePurchaseUpdated = (updatedExpense: PurchasesData) => {
     setPurchases((prevExpenses) =>
-      prevExpenses.map((expense) =>
-        expense._id === updatedExpense._id ? updatedExpense : expense
-      )
+      prevExpenses
+        .map((expense) =>
+          expense._id === updatedExpense._id ? updatedExpense : expense
+        )
+        // Moved to another store while filtering by one → it no longer belongs here.
+        .filter((expense) => !branch || expense.branchId === branch)
     );
+    fetchPurchasesSummary()
   };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -176,6 +186,7 @@ function Expenses() {
               onChange={(e) => setCurrentDate(e.target.value)}
               className="ml-3 px-7 py-2 rounded-sm border border-[#DCDCDC] bg-[#F0F1F2] text-[#6B7280] text-xs"
             />
+            <BranchSelect branches={branches} value={branch} onChange={setBranch} />
           </div>
           <div className="flex items-center justify-between space-x-3">
             <button
@@ -265,6 +276,7 @@ function Expenses() {
           <>
             <PurchasesTable
               purchases={purchases}
+              branches={branches}
               onDeletePurchase={handlePurchasesDeleted}
               onUpdatePurchase={handlePurchaseUpdated}
             />
@@ -279,7 +291,13 @@ function Expenses() {
         }}
         onDownload={handleDownloadReport}
       />
-      <AddPurchasesModal isOpen={addModalOpen} onClose={() => setAddModalOpen(false)} onPurchasesAdded={handlePurchasesAdded} />
+      <AddPurchasesModal
+        isOpen={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onPurchasesAdded={handlePurchasesAdded}
+        branches={branches}
+        defaultBranchId={branch}
+      />
     </div>
   );
 }

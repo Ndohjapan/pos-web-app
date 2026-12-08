@@ -8,6 +8,8 @@ export interface Purchase {
   quantity: number;
   unitPrice: number;
   totalAmount: number;
+  branchId: string;
+  branchName?: string;
   paymentMethod: string;
   dateCreated: string;
 }
@@ -18,6 +20,8 @@ export const purchaseRepository = {
     quantity,
     unitPrice,
     totalAmount,
+    branchId,
+    branchName,
     paymentMethod,
     dateCreated,
   }: Purchase): Promise<InstanceType<typeof Purchases> | null> => {
@@ -28,6 +32,8 @@ export const purchaseRepository = {
         quantity,
         unitPrice,
         totalAmount,
+        branchId,
+        branchName,
         paymentMethod,
         dateCreated,
       });

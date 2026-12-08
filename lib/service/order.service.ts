@@ -271,6 +271,49 @@ export const orderService = {
     }
   },
 
+  /**
+   * Sales total + order count for one month ("YYYY-MM") or all time ("all").
+   * Voided orders are excluded — they were never money made. Month bounds use
+   * the same server-local time as the day filters above.
+   */
+  getOrdersTotals: async (
+    period: string,
+    specialOrder: boolean = false,
+    branchId?: string
+  ) => {
+    try {
+      const datetime: { $gte?: Date; $lt?: Date } = {};
+      if (period !== "all") {
+        const [year, month] = period.split("-").map(Number);
+        datetime.$gte = new Date(year, month - 1, 1);
+        datetime.$lt = new Date(year, month, 1);
+      }
+
+      const pipeline = [
+        {
+          $match: {
+            ...(period !== "all" ? { datetime } : {}),
+            specialOrder,
+            status: { $ne: "voided" },
+            ...(branchId ? { branchId } : {})
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$total" },
+            totalOrders: { $sum: 1 },
+          },
+        },
+      ];
+      const result = await orderRepository.aggregate(pipeline);
+
+      return result[0] ?? { totalAmount: 0, totalOrders: 0 };
+    } catch (error) {
+      throw toCustomError(error);
+    }
+  },
+
   searchOrders: async (
     query: string,
     page: number = 1,

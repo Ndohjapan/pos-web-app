@@ -2,11 +2,14 @@ import { expenseRepository } from "@/lib/repository/expenses.repo";
 import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
+import { getBranchName } from "@/lib/constants/branches";
 
 export interface Expense {
   name: string;
   amount: number;
   description: string;
+  branchId: string;
+  branchName?: string;
   paymentMethod: string;
   dateCreated: string;
 }
@@ -19,7 +22,12 @@ function CleanImmutableFields(updateData: Record<string, unknown>) {
 export const expensesService = {
   createExpenses: async (expenses: Expense[]) => {
     try {
-      const result = await expenseRepository.createMany(expenses);
+      const result = await expenseRepository.createMany(
+        expenses.map((expense) => ({
+          ...expense,
+          branchName: getBranchName(expense.branchId),
+        }))
+      );
       return result;
     } catch (error) {
       rollbar.log(
@@ -31,7 +39,7 @@ export const expensesService = {
     }
   },
 
-  getAllExpensesByDate: async (date: string) => {
+  getAllExpensesByDate: async (date: string, branchId?: string) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -44,6 +52,7 @@ export const expensesService = {
           $gte: startOfDay,
           $lte: endOfDay,
         },
+        ...(branchId ? { branchId } : {}),
       });
       return expenses;
     } catch (error) {
@@ -51,7 +60,7 @@ export const expensesService = {
     }
   },
 
-  getExpensesSummary: async (date: string) => {
+  getExpensesSummary: async (date: string, branchId?: string) => {
     try {
       const startOfDay = new Date(date);
       startOfDay.setHours(0, 0, 0, 0);
@@ -67,6 +76,7 @@ export const expensesService = {
               $gte: startOfDay,
               $lte: endOfDay,
             },
+            ...(branchId ? { branchId } : {}),
           },
         },
         {
@@ -85,7 +95,7 @@ export const expensesService = {
     }
   },
 
-  searchExpenses: async (query: string) => {
+  searchExpenses: async (query: string, branchId?: string) => {
     try {
       const searchRegex = new RegExp(query, "gi");
 
@@ -94,6 +104,7 @@ export const expensesService = {
           { name: { $regex: searchRegex } },
           { description: { $regex: searchRegex } },
         ],
+        ...(branchId ? { branchId } : {}),
       };
 
       const expenses = await expenseRepository.findManyByFilter(filter);
@@ -108,6 +119,7 @@ export const expensesService = {
     updateData: {
       amount?: number;
       description?: string;
+      branchId?: string;
       paymentMethod?: string;
       dateCreated: string;
     }
@@ -122,13 +134,19 @@ export const expensesService = {
       updateData = CleanImmutableFields(updateData) as {
         amount?: number;
         description?: string;
+        branchId?: string;
         paymentMethod?: string;
         dateCreated: string;
       };
 
+      // Keep the stored store name in step if the store was changed.
+      const branchFields = updateData.branchId
+        ? { branchName: getBranchName(updateData.branchId) }
+        : {};
+
       const expense = await expenseRepository.updateOneByFilter(
         { _id },
-        updateData
+        { ...updateData, ...branchFields }
       );
 
       return expense;
@@ -152,7 +170,7 @@ export const expensesService = {
     }
   },
 
-  generateExpensesCsv: async (startDate: string, endDate: string) => {
+  generateExpensesCsv: async (startDate: string, endDate: string, branchId?: string) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -164,13 +182,14 @@ export const expensesService = {
         dateCreated: {
           $gte: startDateTime,
           $lte: endDateTime,
-        }
+        },
+        ...(branchId ? { branchId } : {}),
       });
 
-      const csvHeaders = "Name,Amount,Description,Payment Method,Date\n";
+      const csvHeaders = "Name,Amount,Description,Store,Payment Method,Date\n";
       let csvContent = csvHeaders;
 
-      expenses.forEach((expense: { dateCreated: string; name: string; amount?: number; description?: string; paymentMethod: string; quantity?: number; unitPrice?: number; totalAmount?: number }) => {
+      expenses.forEach((expense: { dateCreated: string; name: string; amount?: number; description?: string; branchId?: string; paymentMethod: string; quantity?: number; unitPrice?: number; totalAmount?: number }) => {
         const datetime = new Date(expense.dateCreated).toLocaleString("en-US", {
           month: "numeric",
           day: "numeric",
@@ -184,6 +203,7 @@ export const expensesService = {
           expense.name,
           expense.amount,
           expense.description,
+          getBranchName(expense.branchId),
           expense.paymentMethod,
           `"${datetime}"`,
         ].join(',');

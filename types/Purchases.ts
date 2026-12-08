@@ -3,6 +3,9 @@ export interface PurchaseEntry {
   quantity: number;
   unitPrice: number;
   totalAmount: number;
+  /** Store this purchase is for; empty until the user picks one in the form. */
+  branchId: string;
+  branchName?: string;
   dateCreated: string;
   paymentMethod: string;  // Add this
 }

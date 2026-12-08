@@ -11,3 +11,7 @@ export const CANONICAL_BRANCHES: CanonicalBranch[] = [
   { branchId: 'restaurant', branchName: 'Restaurant' },
   { branchId: 'walk-in-store', branchName: 'Walk-in Store' }
 ]
+
+// Display name for a stored branchId; falls back to the id for unknown stores.
+export const getBranchName = (branchId?: string | null): string =>
+  CANONICAL_BRANCHES.find((b) => b.branchId === branchId)?.branchName ?? branchId ?? ''

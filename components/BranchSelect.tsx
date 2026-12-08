@@ -20,6 +20,19 @@ export function useBranches(): Branch[] {
   return branches
 }
 
+// The business's full store list (not just stores that already have orders).
+// Used where a record is assigned to a store, e.g. expenses and purchases.
+export function useAvailableBranches(): Branch[] {
+  const [branches, setBranches] = useState<Branch[]>([])
+  useEffect(() => {
+    apiClient.branches
+      .available()
+      .then((response) => setBranches(response.data ?? []))
+      .catch(() => undefined)
+  }, [])
+  return branches
+}
+
 /**
  * Branch filter dropdown. Renders nothing while there's only one branch, so
  * single-store dashboards look exactly as before.

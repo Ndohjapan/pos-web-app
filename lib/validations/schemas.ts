@@ -1,5 +1,13 @@
 import { z } from "zod";
 import en from "@/lib/locale/en";
+import { CANONICAL_BRANCHES } from "@/lib/constants/branches";
+
+// A store id the business actually has (e.g. "restaurant", "walk-in-store").
+const branchIdSchema = z
+  .string()
+  .refine((id) => CANONICAL_BRANCHES.some((b) => b.branchId === id), {
+    message: "Select a valid store",
+  });
 
 export const loginSchema = z.object({
   phone: z.string().min(10, en["phone-format"]).nonempty(en["phone-required"]),
@@ -43,6 +51,11 @@ export const orderSchema = z.object({
   limit: z.number().positive().optional(),
 });
 
+// "all" for the all-time total, or a month as YYYY-MM.
+export const orderTotalsPeriodSchema = z
+  .string()
+  .regex(/^(all|\d{4}-(0[1-9]|1[0-2]))$/, "Use 'all' or a month as YYYY-MM");
+
 export const orderDetailsSchema = z.array(
   z.object({
     orderId: z.string().nonempty(),
@@ -68,6 +81,7 @@ export const expensesSchema = z.array(
     name: z.string().nonempty(),
     amount: z.number().positive(),
     description: z.string().optional(),
+    branchId: branchIdSchema,
     paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']),
     dateCreated: z.coerce.date()
   })
@@ -77,6 +91,7 @@ export const expensesUpdateSchema = z.object({
   name: z.string().optional(),
   amount: z.number().positive(en["price-format"]).optional(),
   description: z.string().optional(),
+  branchId: branchIdSchema.optional(),
   paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']).optional(),
   dateCreated: z.coerce.date().optional(),
   id: z
@@ -97,6 +112,7 @@ export const purchasesSchema = z.array(
     quantity: z.number().positive(),
     unitPrice: z.number().positive(),
     totalAmount: z.number().positive(),
+    branchId: branchIdSchema,
     paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']),
     dateCreated: z.coerce.date()
   })
@@ -107,6 +123,7 @@ export const purchasesUpdateSchema = z.object({
   quantity: z.number().positive(en["price-format"]).optional(),
   unitPrice: z.number().positive(en["price-format"]).optional(),
   totalAmount: z.number().positive(en["price-format"]).optional(),
+  branchId: branchIdSchema.optional(),
   paymentMethod: z.enum(['Cash', 'Transfer', 'Card', 'Other']).optional(),
   dateCreated: z.coerce.date().optional(),
   id: z

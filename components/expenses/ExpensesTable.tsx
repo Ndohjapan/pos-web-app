@@ -4,10 +4,11 @@ import { HiTrash } from "react-icons/hi2";
 import { useState } from "react";
 import { ExpensesData } from "@/types/Expenses";
 import { apiClient } from "@/lib/api/client";
+import { Branch } from "@/components/BranchSelect";
 
 const PAYMENT_METHODS = ["Cash", "Transfer", "Card", "Others"];
 
-export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpense }: { expenses: ExpensesData[], onDeleteExpense: (expenseId: string) => void, onUpdateExpense: (updatedExpense: ExpensesData) => void }) {
+export default function ExpensesTable({ expenses, branches, onDeleteExpense, onUpdateExpense }: { expenses: ExpensesData[], branches: Branch[], onDeleteExpense: (expenseId: string) => void, onUpdateExpense: (updatedExpense: ExpensesData) => void }) {
   const [modifiedRows, setModifiedRows] = useState<Record<string, Partial<ExpensesData> & { isModified?: boolean }>>({});
   const [isUpdating, setIsUpdating] = useState<Record<string, boolean>>({});
 
@@ -25,6 +26,7 @@ export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpen
         (field === "dateCreated" && value === originalExpense?.dateCreated) ||
         (field === "description" && value === originalExpense?.description) ||
         (field === "name" && value === originalExpense?.name) ||
+        (field === "branchId" && value === originalExpense?.branchId) ||
         (field === "paymentMethod" && value === originalExpense?.paymentMethod);
 
       if (
@@ -114,6 +116,12 @@ export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpen
                       scope="col"
                       className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                     >
+                      Store
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                    >
                       Amount(₦)
                     </th>
                     <th
@@ -152,6 +160,18 @@ export default function ExpensesTable({ expenses, onDeleteExpense, onUpdateExpen
                           value={modifiedRows[expense._id]?.name ?? expense.name}
                           onChange={(e) => handleChange(expense._id, "name", e.target.value)}
                         />
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        <select
+                          value={modifiedRows[expense._id]?.branchId ?? expense.branchId ?? ""}
+                          onChange={(e) => handleChange(expense._id, "branchId", e.target.value)}
+                          className="w-32 p-1 border rounded"
+                        >
+                          <option value="" disabled>Select store</option>
+                          {branches.map((branch) => (
+                            <option key={branch.branchId} value={branch.branchId}>{branch.branchName}</option>
+                          ))}
+                        </select>
                       </td>
                       <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                         <input

@@ -7,6 +7,8 @@ export interface Expense {
   name: string;
   amount: number;
   description: string;
+  branchId: string;
+  branchName?: string;
   paymentMethod: string;
   dateCreated: string;
 }
@@ -16,6 +18,8 @@ export const expenseRepository = {
     name,
     amount,
     description,
+    branchId,
+    branchName,
     paymentMethod,
     dateCreated,
   }: Expense): Promise<InstanceType<typeof Expenses> | null> => {
@@ -25,6 +29,8 @@ export const expenseRepository = {
         name,
         amount,
         description,
+        branchId,
+        branchName,
         paymentMethod,
         dateCreated,
       });

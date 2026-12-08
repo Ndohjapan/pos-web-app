@@ -55,4 +55,20 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    id: "002-add-branchid-expenses-purchases",
+    description:
+      "Backfill branchId/branchName (Restaurant) on expenses and purchases recorded before they were split by store.",
+    async up(db: Db): Promise<void> {
+      // Everything recorded before the split belongs to the restaurant.
+      const branchId = "restaurant";
+      const branchName = "Restaurant";
+      for (const coll of ["expenses", "purchases"]) {
+        // Only touches docs still missing a branchId → idempotent.
+        await db
+          .collection(coll)
+          .updateMany(MISSING_BRANCH, { $set: { branchId, branchName } });
+      }
+    },
+  },
 ];

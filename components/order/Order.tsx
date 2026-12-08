@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { FiPackage } from "react-icons/fi";
 import OrderTable from "@/components/order/OrderTable";
 import OrderDetails from "./OrderDetails";
+import OrderTotals from "./OrderTotals";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
@@ -24,11 +25,11 @@ const cards = [
 ];
 
 const OrderSkeleton = () => (
-  <div className="w-full mt-5 flex space-x-3">
+  <div className="grid grid-cols-2 gap-3">
     {[...Array(2)].map((_, index) => (
       <div
         key={index}
-        className="bg-gray-200 animate-pulse rounded-md p-3 min-w-[48%] md:min-w-[20%] h-20"
+        className="bg-gray-200 animate-pulse rounded-md p-3 h-20"
       ></div>
     ))}
   </div>
@@ -134,6 +135,19 @@ function Order() {
     }
   };
 
+  const branchLabel =
+    branches.find((b) => b.branchId === branch)?.branchName ?? "All branches";
+  const dayLabel = (() => {
+    if (!currentDate) return "no date selected";
+    const [year, month, day] = currentDate.split("-").map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  })();
+
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
       console.log("Downloading report...");
@@ -192,15 +206,26 @@ function Order() {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        {summaryLoading ? (
-          <>
-            <OrderSkeleton />{" "}
-          </>
-        ) : (
-          <>
-            <div className="w-full mt-5 flex space-x-3">
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+        {/* Sales overview: all-time / this month / any month */}
+        <section className="mt-5">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">
+            Sales overview
+            <span className="font-normal text-secondary"> · {branchLabel}</span>
+          </h2>
+          <OrderTotals branch={branch} />
+        </section>
+
+        {/* Selected day */}
+        <section className="mt-5">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">
+            Selected day
+            <span className="font-normal text-secondary"> · {dayLabel}</span>
+          </h2>
+          {summaryLoading ? (
+            <OrderSkeleton />
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[0].title}</h3>
                   {cards[0].icon}
@@ -209,7 +234,7 @@ function Order() {
                   {summary ? summary.totalOrders : 0}
                 </h1>
               </div>
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[1].title}</h3>
                   {cards[1].icon}
@@ -219,8 +244,8 @@ function Order() {
                 </h1>
               </div>
             </div>
-          </>
-        )}
+          )}
+        </section>
 
         {/* Search Bar */}
         <div className="grid grid-cols-12 gap-2 w-full mt-5">
