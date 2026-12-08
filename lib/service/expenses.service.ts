@@ -3,6 +3,7 @@ import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 import { getBranchName } from "@/lib/constants/branches";
+import { periodRange } from "@/lib/utils/period";
 
 export interface Expense {
   name: string;
@@ -90,6 +91,34 @@ export const expensesService = {
       const expenses = await expenseRepository.aggregate(pipeline);
 
       return expenses[0];
+    } catch (error) {
+      throw toCustomError(error);
+    }
+  },
+
+  /** Amount spent + number of expenses for one month ("YYYY-MM") or all time ("all"). */
+  getExpensesTotals: async (period: string, branchId?: string) => {
+    try {
+      const range = periodRange(period);
+
+      const pipeline = [
+        {
+          $match: {
+            ...(range ? { dateCreated: range } : {}),
+            ...(branchId ? { branchId } : {}),
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$amount" },
+            totalCount: { $sum: 1 },
+          },
+        },
+      ];
+      const result = await expenseRepository.aggregate(pipeline);
+
+      return result[0] ?? { totalAmount: 0, totalCount: 0 };
     } catch (error) {
       throw toCustomError(error);
     }

@@ -9,6 +9,8 @@ import AddPurchasesModal from "./modal/AddPurchaseModal";
 import PurchasesTable from "./PurchasesTable";
 import { PurchasesData } from "@/types/Purchases";
 import BranchSelect, { useAvailableBranches } from "@/components/BranchSelect";
+import PeriodTotals from "@/components/PeriodTotals";
+import { formatDayLabel } from "@/lib/utils/period";
 
 const cards = [
   {
@@ -22,11 +24,11 @@ const cards = [
 ];
 
 const PurchasesSkeleton = () => (
-  <div className="w-full mt-5 flex space-x-3">
+  <div className="grid grid-cols-2 gap-3">
     {[...Array(2)].map((_, index) => (
       <div
         key={index}
-        className="bg-gray-200 animate-pulse rounded-md p-3 min-w-[48%] md:min-w-[20%] h-20"
+        className="bg-gray-200 animate-pulse rounded-md p-3 h-20"
       ></div>
     ))}
   </div>
@@ -59,6 +61,8 @@ function Expenses() {
   // "" means all stores
   const [branch, setBranch] = useState("");
   const branches = useAvailableBranches();
+  // Bumped after add/edit/delete so the overview cards refetch.
+  const [totalsRefresh, setTotalsRefresh] = useState(0);
 
   useEffect(() => {
     const fetchPurchases = async () => {
@@ -126,6 +130,10 @@ function Expenses() {
     }
   };
 
+  const branchLabel =
+    branches.find((b) => b.branchId === branch)?.branchName ?? "All branches";
+  const dayLabel = formatDayLabel(currentDate);
+
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
       setIsDownloading(true);
@@ -142,6 +150,7 @@ function Expenses() {
   const handlePurchasesAdded = () => {
     fetchPurchases()
     fetchPurchasesSummary()
+    setTotalsRefresh((n) => n + 1)
   };
 
   const handlePurchasesDeleted = (deletedPurchaseId: string) => {
@@ -149,6 +158,7 @@ function Expenses() {
       prevExpenses.filter((expense) => expense._id !== deletedPurchaseId)
     );
     fetchPurchasesSummary()
+    setTotalsRefresh((n) => n + 1)
   };
 
   const handlePurchaseUpdated = (updatedExpense: PurchasesData) => {
@@ -161,6 +171,7 @@ function Expenses() {
         .filter((expense) => !branch || expense.branchId === branch)
     );
     fetchPurchasesSummary()
+    setTotalsRefresh((n) => n + 1)
   };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -214,15 +225,25 @@ function Expenses() {
           </div>
         </div>
 
-        {/* Summary Cards */}
-        {summaryLoading ? (
-          <>
-            <PurchasesSkeleton />{" "}
-          </>
-        ) : (
-          <>
-            <div className="w-full mt-5 flex space-x-3">
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+        {/* Overview: all-time / this month / any month */}
+        <PeriodTotals
+          kind="purchases"
+          branch={branch}
+          branchLabel={branchLabel}
+          refreshKey={totalsRefresh}
+        />
+
+        {/* Selected day */}
+        <section className="mt-5">
+          <h2 className="text-sm font-semibold text-gray-700 mb-2">
+            Selected day
+            <span className="font-normal text-secondary"> · {dayLabel}</span>
+          </h2>
+          {summaryLoading ? (
+            <PurchasesSkeleton />
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[0].title}</h3>
                   {cards[0].icon}
@@ -231,7 +252,7 @@ function Expenses() {
                   {summary ? summary.totalPurchases : 0}
                 </h1>
               </div>
-              <div className="bg-[#F6F6F6] rounded-md p-3 min-w-[48%] md:min-w-[20%]">
+              <div className="bg-[#F6F6F6] rounded-md p-3">
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs text-secondary">{cards[1].title}</h3>
                   {cards[1].icon}
@@ -241,8 +262,8 @@ function Expenses() {
                 </h1>
               </div>
             </div>
-          </>
-        )}
+          )}
+        </section>
 
         {/* Search Bar */}
         <div className="grid grid-cols-12 gap-2 w-full mt-5">

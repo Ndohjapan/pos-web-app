@@ -5,7 +5,9 @@ import React, { useEffect, useState } from "react";
 import { FiPackage } from "react-icons/fi";
 import OrderTable from "@/components/order/OrderTable";
 import OrderDetails from "./OrderDetails";
-import OrderTotals from "./OrderTotals";
+import OrderDetailsDrawer from "./OrderDetailsDrawer";
+import PeriodTotals from "@/components/PeriodTotals";
+import { formatDayLabel } from "@/lib/utils/period";
 import { motion } from "framer-motion";
 import { apiClient } from "@/lib/api/client";
 import DownloadReportModal from "../DownloadReportModal";
@@ -137,16 +139,7 @@ function Order() {
 
   const branchLabel =
     branches.find((b) => b.branchId === branch)?.branchName ?? "All branches";
-  const dayLabel = (() => {
-    if (!currentDate) return "no date selected";
-    const [year, month, day] = currentDate.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString("en-US", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  })();
+  const dayLabel = formatDayLabel(currentDate);
 
   const handleDownloadReport = async (startDate: string, endDate: string) => {
     try {
@@ -162,9 +155,9 @@ function Order() {
   };
 
   return (
-    <div className="md:grid md:grid-cols-12 w-full 2xl:max-w-[1500px] py-1 px-8  mt-7">
-      {/* Orders Table Section (70%) */}
-      <div className="md:col-span-9 pr-4">
+    <div className="w-full 2xl:max-w-[1500px] py-1 px-8 mt-7">
+      {/* Orders Table Section */}
+      <div className="pr-4">
         <div className="sm:flex md:items-center md:justify-between flex-col space-y-2 md:space-y-0 md:flex-row">
           <div className="flex">
             <h1 className="text-xl font-bold text-secondary">Orders: </h1>
@@ -207,13 +200,7 @@ function Order() {
         </div>
 
         {/* Sales overview: all-time / this month / any month */}
-        <section className="mt-5">
-          <h2 className="text-sm font-semibold text-gray-700 mb-2">
-            Sales overview
-            <span className="font-normal text-secondary"> · {branchLabel}</span>
-          </h2>
-          <OrderTotals branch={branch} />
-        </section>
+        <PeriodTotals kind="orders" branch={branch} branchLabel={branchLabel} />
 
         {/* Selected day */}
         <section className="mt-5">
@@ -285,26 +272,10 @@ function Order() {
         )}
       </div>
 
-      {/* Order Details Section (30%) */}
-      <div className="hidden md:block md:col-span-3 bg-white border-l border-[#DCDCDC]  pl-4">
-        {order ? (
-          <>
-            <OrderDetails order={order} />
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-bold text-secondary mb-4 border-b border-[7474746B]">
-              Order Details
-            </h2>
-            <div className="h-full flex flex-col items-center justify-center">
-              <p className="text-sm text-gray-600">
-                Select an order to see the details here
-              </p>
-            </div>
-          </>
-        )}
-      </div>
+      {/* Desktop: details slide in from the left when an order is clicked */}
+      <OrderDetailsDrawer order={order} onClose={() => setOrder(null)} />
 
+      {/* Mobile: details bottom sheet */}
       <div className="md:hidden">
         {order && (
           <motion.div

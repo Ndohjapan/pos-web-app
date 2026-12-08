@@ -176,6 +176,22 @@ export const apiClient = {
       return response.json();
     },
 
+    // Amount + count for all time (period "all") or a month ("YYYY-MM").
+    totals: async (period: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/expenses?totals=${period}${branchQuery(branch)}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/expenses");
+      }
+      return response.json();
+    },
+
     byDate: async (date: string, branch: string = "") => {
       const response = await fetch(`${BASE_URL}/expenses?date=${date}${branchQuery(branch)}`, {
         method: "GET",
@@ -283,6 +299,22 @@ export const apiClient = {
           authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
         },
         body: JSON.stringify({ purchases }),
+      });
+
+      if (!response.ok) {
+        return handleApiError(response, "/purchases");
+      }
+      return response.json();
+    },
+
+    // Amount + count for all time (period "all") or a month ("YYYY-MM").
+    totals: async (period: string, branch: string = "") => {
+      const response = await fetch(`${BASE_URL}/purchases?totals=${period}${branchQuery(branch)}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${localStorage.getItem("pos-auth-token")}`,
+        },
       });
 
       if (!response.ok) {

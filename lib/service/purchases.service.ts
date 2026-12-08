@@ -3,6 +3,7 @@ import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 import { getBranchName } from "@/lib/constants/branches";
+import { periodRange } from "@/lib/utils/period";
 
 export interface Purchase {
   name: string;
@@ -101,6 +102,34 @@ export const purchasesService = {
       const purchases = await purchaseRepository.aggregate(pipeline);
 
       return purchases[0];
+    } catch (error) {
+      throw toCustomError(error);
+    }
+  },
+
+  /** Amount spent + number of purchases for one month ("YYYY-MM") or all time ("all"). */
+  getPurchasesTotals: async (period: string, branchId?: string) => {
+    try {
+      const range = periodRange(period);
+
+      const pipeline = [
+        {
+          $match: {
+            ...(range ? { dateCreated: range } : {}),
+            ...(branchId ? { branchId } : {}),
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            totalAmount: { $sum: "$totalAmount" },
+            totalCount: { $sum: 1 },
+          },
+        },
+      ];
+      const result = await purchaseRepository.aggregate(pipeline);
+
+      return result[0] ?? { totalAmount: 0, totalCount: 0 };
     } catch (error) {
       throw toCustomError(error);
     }

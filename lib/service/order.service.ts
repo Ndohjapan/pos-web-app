@@ -3,6 +3,7 @@ import { foodRepository } from "@/lib/repository/food.repo";
 import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
+import { periodRange } from "@/lib/utils/period";
 
 // Shape of an order as uploaded by the desktop app (SQLite rows + children)
 export interface DesktopOrderItem {
@@ -282,17 +283,12 @@ export const orderService = {
     branchId?: string
   ) => {
     try {
-      const datetime: { $gte?: Date; $lt?: Date } = {};
-      if (period !== "all") {
-        const [year, month] = period.split("-").map(Number);
-        datetime.$gte = new Date(year, month - 1, 1);
-        datetime.$lt = new Date(year, month, 1);
-      }
+      const range = periodRange(period);
 
       const pipeline = [
         {
           $match: {
-            ...(period !== "all" ? { datetime } : {}),
+            ...(range ? { datetime: range } : {}),
             specialOrder,
             status: { $ne: "voided" },
             ...(branchId ? { branchId } : {})
@@ -302,13 +298,13 @@ export const orderService = {
           $group: {
             _id: null,
             totalAmount: { $sum: "$total" },
-            totalOrders: { $sum: 1 },
+            totalCount: { $sum: 1 },
           },
         },
       ];
       const result = await orderRepository.aggregate(pipeline);
 
-      return result[0] ?? { totalAmount: 0, totalOrders: 0 };
+      return result[0] ?? { totalAmount: 0, totalCount: 0 };
     } catch (error) {
       throw toCustomError(error);
     }
