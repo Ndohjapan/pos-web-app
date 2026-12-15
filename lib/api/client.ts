@@ -282,7 +282,7 @@ export const apiClient = {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `expenses-${startDate}-to-${endDate}.csv`;
+      a.download = `${branch ? `${branch}-` : ''}expenses-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -406,7 +406,7 @@ export const apiClient = {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `purchases-${startDate}-to-${endDate}.csv`;
+      a.download = `${branch ? `${branch}-` : ''}purchases-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -521,30 +521,30 @@ export const apiClient = {
       return response.json();
     },
 
-    downloadCsv: async (startDate: string, endDate: string, foodStats: string | boolean = false, isSpecialOrder = false) => {
+    downloadCsv: async (startDate: string, endDate: string, foodStats: string | boolean = false, isSpecialOrder = false, branch: string = "") => {
       const response = await fetch(
-        `/api/order/download?startDate=${startDate}&endDate=${endDate}&foodStats=${foodStats}&isSpecialOrder=${isSpecialOrder}`
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&foodStats=${foodStats}&isSpecialOrder=${isSpecialOrder}${branchQuery(branch)}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${isSpecialOrder ? 'special-' : ''}${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
+      a.download = `${branch ? `${branch}-` : ''}${isSpecialOrder ? 'special-' : ''}${foodStats == true ? 'food' : 'order'}-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
     },
 
-    downloadPaymentMethodCsv: async (startDate: string, endDate: string, isSpecialOrder = false) => {
+    downloadPaymentMethodCsv: async (startDate: string, endDate: string, isSpecialOrder = false, branch: string = "") => {
       const response = await fetch(
-        `/api/order/download?startDate=${startDate}&endDate=${endDate}&paymentMethod=true&isSpecialOrder=${isSpecialOrder}`
+        `/api/order/download?startDate=${startDate}&endDate=${endDate}&paymentMethod=true&isSpecialOrder=${isSpecialOrder}${branchQuery(branch)}`
       );
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${isSpecialOrder ? 'special-order-' : ''}paymentMethod-${startDate}-to-${endDate}.csv`;
+      a.download = `${branch ? `${branch}-` : ''}${isSpecialOrder ? 'special-order-' : ''}paymentMethod-${startDate}-to-${endDate}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
