@@ -4,6 +4,7 @@ import CustomError from "../utils/customError";
 import { rollbar } from "../db/logging";
 import { getErrorMessage, toCustomError } from "@/lib/utils/errors";
 import { periodRange } from "@/lib/utils/period";
+import { getBranchName } from "@/lib/constants/branches";
 
 // Shape of an order as uploaded by the desktop app (SQLite rows + children)
 export interface DesktopOrderItem {
@@ -396,7 +397,7 @@ export const orderService = {
     }
   },
 
-  generateFoodStatsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
+  generateFoodStatsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false, branchId?: string) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -411,7 +412,8 @@ export const orderService = {
               $gte: startDateTime,
               $lte: endDateTime,
             },
-            specialOrder
+            specialOrder,
+            ...(branchId ? { branchId } : {})
           },
         },
         {
@@ -450,7 +452,7 @@ export const orderService = {
       // Get category information for each food
       const enhancedStats = await Promise.all(
         stats.map(async (stat) => {
-          const food = await foodRepository.findOneByFilter({ name: stat.name });
+          const food = await foodRepository.findOneByFilter({ name: stat.name, ...(branchId ? { branchId } : {}) });
           return {
             ...stat,
             categoryId: food?.category._id || 'Uncategorized',
@@ -503,7 +505,7 @@ export const orderService = {
     }
   },
 
-  generateOrdersCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
+  generateOrdersCsv: async (startDate: string, endDate: string, specialOrder: boolean = false, branchId?: string) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -516,10 +518,11 @@ export const orderService = {
           $gte: startDateTime,
           $lte: endDateTime,
         },
-        specialOrder
+        specialOrder,
+        ...(branchId ? { branchId } : {})
       });
 
-      const csvHeaders = "Order ID,Date,Total Items, Payment Method,Sub Total,Service Fee,Total,Deleted\n";
+      const csvHeaders = "Order ID,Date,Total Items, Payment Method,Sub Total,Service Fee,Total,Deleted,Store\n";
       let csvContent = csvHeaders;
 
       orders.docs.forEach(order => {
@@ -545,7 +548,8 @@ export const orderService = {
           order.subTotal,
           order.serviceFee,
           order.total,
-          order.isDeleted
+          order.isDeleted,
+          order.branchName || getBranchName(order.branchId)
         ].join(',');
         csvContent += row + '\n';
       });
@@ -556,7 +560,7 @@ export const orderService = {
     }
   },
 
-  generatePaymentMethodsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false) => {
+  generatePaymentMethodsCsv: async (startDate: string, endDate: string, specialOrder: boolean = false, branchId?: string) => {
     try {
       const startDateTime = new Date(startDate);
       startDateTime.setHours(0, 0, 0, 0);
@@ -571,7 +575,8 @@ export const orderService = {
               $gte: startDateTime,
               $lte: endDateTime,
             },
-            specialOrder
+            specialOrder,
+            ...(branchId ? { branchId } : {})
           },
         },
         {

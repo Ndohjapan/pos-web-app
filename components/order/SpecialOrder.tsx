@@ -141,12 +141,12 @@ function SpecialOrder() {
     branches.find((b) => b.branchId === branch)?.branchName ?? "All branches";
   const dayLabel = formatDayLabel(currentDate);
 
-  const handleDownloadReport = async (startDate: string, endDate: string) => {
+  const handleDownloadReport = async (startDate: string, endDate: string, branchId: string) => {
     try {
       console.log("Downloading report...");
       setIsDownloading(true);
-      await apiClient.order.downloadCsv(startDate, endDate, false, true);
-      await apiClient.order.downloadPaymentMethodCsv(startDate, endDate, true);
+      await apiClient.order.downloadCsv(startDate, endDate, false, true, branchId);
+      await apiClient.order.downloadPaymentMethodCsv(startDate, endDate, true, branchId);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {
@@ -301,6 +301,8 @@ function SpecialOrder() {
       </div>
 
       <DownloadReportModal
+        branches={branches}
+        defaultBranchId={branch}
         isOpen={modalOpen}
         onClose={() => {
           setModalOpen(false);

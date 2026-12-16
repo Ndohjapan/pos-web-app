@@ -11,6 +11,7 @@ export async function GET(request: Request) {
     const endDate = searchParams.get("endDate");
     const foodStats = searchParams.get("foodStats");
     const paymentMethod = searchParams.get("paymentMethod");
+    const branch = searchParams.get("branch") || undefined;
 
     const isSpecialOrders = !specialOrder ? false : Boolean(specialOrder) ? specialOrder == "true" ? true : false : false;
 
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     }
 
     if (foodStats && foodStats === 'false') {
-      const csvContent = await orderService.generateOrdersCsv(startDate, endDate, isSpecialOrders);
+      const csvContent = await orderService.generateOrdersCsv(startDate, endDate, isSpecialOrders, branch);
 
       return new NextResponse(csvContent, {
         headers: {
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
     }
 
     if (foodStats && foodStats === 'true') {
-      const csvContent = await orderService.generateFoodStatsCsv(startDate, endDate, isSpecialOrders);
+      const csvContent = await orderService.generateFoodStatsCsv(startDate, endDate, isSpecialOrders, branch);
 
       return new NextResponse(csvContent, {
         headers: {
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
     }
 
     if (paymentMethod && paymentMethod === 'true') {
-      const csvContent = await orderService.generatePaymentMethodsCsv(startDate, endDate, isSpecialOrders);
+      const csvContent = await orderService.generatePaymentMethodsCsv(startDate, endDate, isSpecialOrders, branch);
 
       return new NextResponse(csvContent, {
         headers: {

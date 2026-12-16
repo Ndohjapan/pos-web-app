@@ -61,10 +61,10 @@ function SpecialOrderFood() {
       food.name.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const handleDownloadReport = async (startDate: string, endDate: string) => {
+  const handleDownloadReport = async (startDate: string, endDate: string, branchId: string) => {
     try {
       setIsDownloading(true);
-      await apiClient.order.downloadCsv(startDate, endDate, true, true);
+      await apiClient.order.downloadCsv(startDate, endDate, true, true, branchId);
     } catch (error) {
       console.error("Error downloading report:", error);
     } finally {
@@ -130,6 +130,8 @@ function SpecialOrderFood() {
       </div>
 
       <DownloadReportModal
+        branches={branches}
+        defaultBranchId={branch}
         isOpen={modalOpen}
         onClose={() => {
           setModalOpen(false);
